@@ -1,7 +1,7 @@
 object PrismServerHTML: TPrismServerHTML
   OldCreateOrder = False
   Height = 432
-  HorizontalOffset = 763
-  VerticalOffset = 318
+  HorizontalOffset = 544
+  VerticalOffset = 286
   Width = 772
 end

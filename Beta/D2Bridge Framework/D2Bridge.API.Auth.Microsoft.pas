@@ -204,8 +204,7 @@ var
  vParams : Tstringlist;
  vResponse : {$IFNDEF FPC}IHTTPresponse{$ELSE}TStringStream{$ENDIF};
  vResponseJSON: TJSONObject;
- vjson : String;
-begin
+ begin
  try
   vPrismSession:= PrismSession;
 
@@ -251,7 +250,6 @@ begin
 {$ELSE}
     vHttp.AllowRedirect := true;
 
-   vjson := vParams.Text;
 
     vResponse := TStringStream.Create('');
 

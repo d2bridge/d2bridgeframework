@@ -3427,6 +3427,8 @@ var
   vBoundaryPos: Integer;
   vAuthValue, vEncoded, vDecoded: string;
   vAuthPos, vAuthEnd, I: Integer;
+  vHeadersLower: string;
+  vLineEnd: Integer;
   vPayLoad: TJSONObject;
 begin
   Result := TPrismHTTPRequest.Create;
@@ -3449,6 +3451,22 @@ begin
     Result.QueryParams.Text := '';
   Result.RemoteIP := UTF8ToString(ARequest.RemoteIP);
   Result.RawHeaders.Text := UTF8ToString(ARequest.InHeaders);
+  vHeadersLower := LowerCase(Result.RawHeaders.Text);
+  vAuthPos := Pos('accept-language:', vHeadersLower);
+  if vAuthPos > 0 then
+  begin
+    Result.AcceptLanguage := Trim(Copy(Result.RawHeaders.Text, vAuthPos + Length('accept-language:'), MaxInt));
+    vLineEnd := Pos(#13#10, Result.AcceptLanguage);
+    if vLineEnd > 0 then
+      Result.AcceptLanguage := Copy(Result.AcceptLanguage, 1, vLineEnd - 1)
+    else
+    begin
+      vLineEnd := Pos(#10, Result.AcceptLanguage);
+      if vLineEnd > 0 then
+        Result.AcceptLanguage := Copy(Result.AcceptLanguage, 1, vLineEnd - 1);
+    end;
+    Result.AcceptLanguage := Trim(Result.AcceptLanguage);
+  end;
   Result.UserAgent := UTF8ToString(ARequest.UserAgent);
   Result.Host := UTF8ToString(ARequest.Host);
   Result.ContentType := UTF8ToString(ARequest.InContentType);
