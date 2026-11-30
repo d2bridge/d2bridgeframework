@@ -73,7 +73,7 @@ type
    procedure DownloadData(APrismRequest: TPrismHTTPRequest; var APrismReponse: TPrismHTTPResponse; var APrismWSContext: TPrismWebSocketContext);
    function ReceiveMessage(AMessage: TPrismWebSocketMessage; PrismWSContext: TPrismWebSocketContext): string;
    procedure FinishedGetHTML(APrismWSContext: TPrismWebSocketContext);
-   procedure ParseFile(AFileName: string; AContext: TIdContext; APrismRequest: TPrismHTTPRequest; var APrismReponse: TPrismHTTPResponse; var APrismWSContext: TPrismWebSocketContext);
+    procedure ParseFile(AFileName: string; AContext: {$IFDEF USE_MORMOT2}TMormotHttpRequest{$ELSE}TIdContext{$ENDIF}; APrismRequest: TPrismHTTPRequest; var APrismReponse: TPrismHTTPResponse; var APrismWSContext: TPrismWebSocketContext);
   end;
 
 
@@ -613,10 +613,10 @@ begin
     exit;
    end;
   end;
- 
+
   if not Assigned(vPrismSession) then
    vPrismSession:= (PrismBaseClass.Sessions.Item[APrismWSContext.PrismSessionUUID] as TPrismSession);
- 
+
   if Assigned(vPrismSession) and
      (not vPrismSession.Closing) and
      (not (vPrismSession.Destroying)) and
@@ -624,7 +624,7 @@ begin
   begin
    //Set Raw CooKies (not Update)
    (vPrismSession.Cookies as TPrismCookies).SetRawCookies(APrismRequest.Cookies);
- 
+
  // vPrismSession.ExecThread(true,
  //   procedure
  //   begin
@@ -635,7 +635,7 @@ begin
  //   end
  // );
 
- 
+
       TPrismBaseClass(PrismBaseClass).PrismServerHTMLHeaders.LoadPageHTMLFromSession(APrismRequest, APrismReponse, vPrismSession);
      finally
       PrismBaseClass.HangSpanEnd(vHangTick, vPrismSession.InfoConnection.Identity, '', '', 'GetHTML.Render');
@@ -647,7 +647,7 @@ begin
 end;
 
 procedure TPrismServerHTML.ParseFile(AFileName: string;
-  AContext: TIdContext; APrismRequest: TPrismHTTPRequest;
+  AContext: {$IFDEF USE_MORMOT2}TMormotHttpRequest{$ELSE}TIdContext{$ENDIF}; APrismRequest: TPrismHTTPRequest;
   var APrismReponse: TPrismHTTPResponse;
   var APrismWSContext: TPrismWebSocketContext);
 var
