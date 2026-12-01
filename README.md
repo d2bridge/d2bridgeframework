@@ -90,6 +90,7 @@ This Framework was designed to compile your Delphi project on the Web, all proce
 - 📊[Using D2Bridge Resource Monitor](./Beta/DOC/D2Bridge_Resource_Monitor.md)
 - ⚙️[Using D2Bridge Windows Service](./Beta/DOC/D2Bridge_Windows_Service.md)
 - 🚀[D2Bridge as a Service With NSSM EN](./Beta/DOC/D2Bridge_as_a_Service_With_NSSM_EN.md)
+- 🐧[Running D2Bridge on Linux](./Beta/DOC/D2Bridge_Linux_EN.md)
 
 - 📑 Manuales en PDF:
   - [D2Bridge Ecosystem](./Beta/DOC/D2Bridge%20Ecosystem.pdf)
