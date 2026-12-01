@@ -366,7 +366,7 @@ end;
 
 class function TD2BridgeManager.Version: string;
 begin
- Result:= '2.5.90'; //Version of D2Bridge Framework
+ Result:= '2.5.91'; //Version of D2Bridge Framework
 end;
 
 end.
