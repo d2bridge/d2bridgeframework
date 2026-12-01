@@ -22,7 +22,7 @@ A D2Bridge Web App compiled for Linux still uses the VCL/LCL widget set. On a ty
 
 Install the packages on the server, copy the compiled binary, then start it with `xvfb-run`.
 
-Replace `D2BrigdeProject` in the examples with the name of your compiled executable.
+Replace `D2BridgeProject` in the examples with the name of your compiled executable.
 
 ---
 
@@ -64,15 +64,17 @@ which xvfb-run
 
 ## Deploy the application
 
-1. Compile the D2Bridge project for Linux (Lazarus or the Delphi Linux target you use).
-2. Copy to the server:
-   * the executable (`D2BrigdeProject` in this document)
+1. In the source folder, execute the *.sh files.
+2. In Lazarus, go to Compiler Options → Debugging and uncheck Range.
+3. Compile the D2Bridge project for Linux (Lazarus or the Delphi Linux target you use).
+4. Copy to the server:
+   * the executable (`D2BridgeProject` in this document)
    * the `www` (or equivalent) folder with HTML, CSS, JS, and images
    * any `.ini`, language, or certificate files the app reads from its working directory
-3. Make the binary executable:
+5. Make the binary executable:
 
 ```bash
-chmod +x ./D2BrigdeProject
+chmod +x ./D2BridgeProject
 ```
 
 Run the command from the folder that contains the executable and its web assets. D2Bridge resolves templates and static files relative to the current working directory.
@@ -82,7 +84,7 @@ Run the command from the folder that contains the executable and its web assets.
 ## Run the project
 
 ```bash
-xvfb-run ./D2BrigdeProject
+xvfb-run ./D2BridgeProject
 ```
 
 `xvfb-run` starts a temporary X display, launches the process, and keeps that display alive while the app is running.
@@ -93,18 +95,18 @@ Open the browser at the host and port configured in the project (for example `ht
 
 ## Usage notes
 
-* Always start the app with `xvfb-run` on a machine without a graphical session. Calling `./D2BrigdeProject` alone usually fails with a display / GTK error.
+* Always start the app with `xvfb-run` on a machine without a graphical session. Calling `./D2BridgeProject` alone usually fails with a display / GTK error.
 * Keep the terminal (or service) attached to the process. Closing it stops the web server.
 * If the binary is not in the current directory, pass the full path:
 
 ```bash
-xvfb-run /opt/d2bridge/D2BrigdeProject
+xvfb-run /opt/d2bridge/D2BridgeProject
 ```
 
 * Optional extra screen size (useful if a form expects a minimum resolution):
 
 ```bash
-xvfb-run --server-args="-screen 0 1280x720x24" ./D2BrigdeProject
+xvfb-run --server-args="-screen 0 1280x720x24" ./D2BridgeProject
 ```
 
 * To reuse a fixed display instead of `xvfb-run`:
@@ -112,7 +114,7 @@ xvfb-run --server-args="-screen 0 1280x720x24" ./D2BrigdeProject
 ```bash
 Xvfb :99 -screen 0 1280x720x24 &
 export DISPLAY=:99
-./D2BrigdeProject
+./D2BridgeProject
 ```
 
 ---
@@ -122,7 +124,7 @@ export DISPLAY=:99
 Example with `nohup` (logs go to `d2bridge.out`):
 
 ```bash
-nohup xvfb-run ./D2BrigdeProject > d2bridge.out 2>&1 &
+nohup xvfb-run ./D2BridgeProject > d2bridge.out 2>&1 &
 ```
 
 Example `systemd` unit (`/etc/systemd/system/d2bridge.service`). Adjust `User`, `WorkingDirectory`, and the executable name:
@@ -136,7 +138,7 @@ After=network.target
 Type=simple
 User=www-data
 WorkingDirectory=/opt/d2bridge
-ExecStart=/usr/bin/xvfb-run /opt/d2bridge/D2BrigdeProject
+ExecStart=/usr/bin/xvfb-run /opt/d2bridge/D2BridgeProject
 Restart=on-failure
 
 [Install]
@@ -156,6 +158,6 @@ sudo systemctl enable --now d2bridge
 |---|---|
 | `error while loading shared libraries: libgtk-x11-2.0.so.0` | `libgtk2.0-0` is missing. Install it and retry. |
 | `cannot open display` / GTK abort | The process was started without `xvfb-run` (or without `DISPLAY`). |
-| Port already in use | Another instance is running. `ss -lptn` or `ps aux \| grep D2BrigdeProject`. |
+| Port already in use | Another instance is running. `ss -lptn` or `ps aux \| grep D2BridgeProject`. |
 | Page opens but static files 404 | Working directory is wrong. Start the app from the folder that contains `www`. |
-| Permission denied | `chmod +x ./D2BrigdeProject` and confirm the user can read the asset folders. |
+| Permission denied | `chmod +x ./D2BridgeProject` and confirm the user can read the asset folders. |
