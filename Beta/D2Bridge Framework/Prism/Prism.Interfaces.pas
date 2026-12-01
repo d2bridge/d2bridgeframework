@@ -2166,6 +2166,10 @@ type
    procedure SetShowError500Page(const Value: boolean);
    procedure SetUseMainThread(const Value: Boolean);
    function GetUseMainThread: Boolean;
+   function GetBrowserBack: Boolean;
+   procedure SetBrowserBack(const Value: Boolean);
+   function GetBrowserBackStayOnHome: Boolean;
+   procedure SetBrowserBackStayOnHome(const Value: Boolean);
 
    function Security: IPrismOptionSecurity;
 
@@ -2209,6 +2213,8 @@ type
    property HeartBeatTime: integer read GetHeartBeatTime write SetHeartBeatTime;
    property ShowError500Page: boolean read GetShowError500Page write SetShowError500Page;
    property UseMainThread: Boolean read GetUseMainThread write SetUseMainThread;
+   property BrowserBack: Boolean read GetBrowserBack write SetBrowserBack;
+   property BrowserBackStayOnHome: Boolean read GetBrowserBackStayOnHome write SetBrowserBackStayOnHome;
  end;
 
 

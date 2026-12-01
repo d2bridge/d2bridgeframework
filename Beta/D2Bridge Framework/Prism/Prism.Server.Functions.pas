@@ -48,6 +48,7 @@ type
     procedure Exec_OnShowPopup(varPrismForm, varPrismSession, varParametersStr, varLockClient: TValue);
     procedure Exec_OnClosePopup(varPrismForm, varPrismSession, varParametersStr, varLockClient: TValue);
     procedure Exec_ComponentFocused(varPrismForm, varPrismSession, varPrismControl: TValue);
+    procedure Exec_BrowserBack(varPrismForm, varPrismSession, varLockClient: TValue);
 
 
    private
@@ -323,6 +324,100 @@ begin
  end;
 end;
 
+procedure TPrismServerFunctions.Exec_BrowserBack(varPrismForm, varPrismSession,
+  varLockClient: TValue);
+var
+ vPrismForm: TPrismForm;
+ vPrismSession: TPrismSession;
+ vLockClient: Boolean;
+ vD2Form: TD2BridgeForm;
+ vPopupName: string;
+ vHangTick: Int64;
+ vIdent, vFormName: string;
+ vPrimaryForm: TForm;
+ vUnderForm: TForm;
+begin
+ vHangTick:= 0;
+ try
+  vPrismSession:= (varPrismSession.AsObject as TPrismSession);
+  vLockClient:= varLockClient.AsBoolean;
+
+  // Always use the top form. Client FormUUID can be stale during reload.
+  if Assigned(vPrismSession.ActiveForm) then
+   vPrismForm:= (vPrismSession.ActiveForm as TPrismForm)
+  else
+   vPrismForm:= TPrismForm(varPrismForm.AsObject);
+
+  vIdent:= '';
+  vFormName:= '';
+  if PrismBaseClass.Options.LogHang then
+  begin
+   if Assigned(vPrismSession) then
+    vIdent:= vPrismSession.InfoConnection.Identity;
+   if Assigned(vPrismForm) then
+    vFormName:= vPrismForm.Name;
+   vHangTick:= PrismBaseClass.HangSpanBegin(vIdent, vFormName, 'BrowserBack', 'BrowserBack');
+  end;
+
+  try
+   if (vPrismForm = nil) or vPrismSession.Closing or vPrismSession.Destroying or
+      vPrismSession.Reloading then
+    Exit;
+
+   if vPrismForm.FormPageState <> PageStateLoaded then
+    Exit;
+
+   vD2Form:= vPrismForm.D2BridgeForm;
+   if vD2Form = nil then
+    Exit;
+
+   if vD2Form.PopupsShowing.Count > 0 then
+   begin
+    vPopupName:= vD2Form.PopupsShowing[Pred(vD2Form.PopupsShowing.Count)];
+    vPrismSession.BrowserBackProcessing:= true;
+    vD2Form.ClosePopup(vPopupName);
+    vPrismSession.ExecJS('D2B_ArmTrap('+QuotedStr(vPrismForm.FormUUID)+');');
+    Exit;
+   end;
+
+   // Close top form unless StayOnHome would reveal PrimaryForm (e.g. Login under Dashboard)
+   if vPrismSession.D2BridgeForms.Count > 1 then
+   begin
+    vPrimaryForm:= vPrismSession.PrimaryForm;
+    vUnderForm:= TForm(TD2BridgeClass(vPrismSession.D2BridgeForms[vPrismSession.D2BridgeForms.Count-2]).FormAOwner);
+    if PrismBaseClass.Options.BrowserBackStayOnHome and
+       (vPrimaryForm <> nil) and (vUnderForm = vPrimaryForm) then
+    begin
+     vPrismSession.ExecJS('D2B_ArmTrap('+QuotedStr(vPrismForm.FormUUID)+');');
+     Exit;
+    end;
+
+    vPrismSession.BrowserBackProcessing:= true;
+    try
+     vD2Form.Close;
+    finally
+     vPrismSession.BrowserBackProcessing:= false;
+    end;
+    Exit;
+   end;
+
+   if PrismBaseClass.Options.BrowserBackStayOnHome then
+    vPrismSession.ExecJS('D2B_ArmTrap('+QuotedStr(vPrismForm.FormUUID)+');')
+   else
+    vPrismSession.Close;
+  finally
+   if vHangTick <> 0 then
+    PrismBaseClass.HangSpanEnd(vHangTick, vIdent, vFormName, 'BrowserBack', 'BrowserBack');
+  end;
+ finally
+  try
+   if vLockClient then
+    UnLockClient(vPrismSession);
+  except
+  end;
+ end;
+end;
+
 procedure TPrismServerFunctions.Exec_OnClosePopup(varPrismForm,
   varPrismSession, varParametersStr, varLockClient: TValue);
 var
@@ -354,6 +449,14 @@ begin
     vPrismSession.DoException(vPrismForm.D2BridgeForm.ActiveControl, E, 'ClosedPopup');
    except
    end;
+  end;
+
+  if PrismBaseClass.Options.BrowserBack then
+  begin
+   if vPrismSession.BrowserBackProcessing then
+    vPrismSession.BrowserBackProcessing:= false
+   else
+    vPrismSession.ExecJS('D2B_SyncBack();');
   end;
  finally
   try
@@ -507,6 +610,20 @@ begin
          TValue.From<String>(ParamStrings.Text),
          TValue.From<Boolean>(LockClient)
        );
+      end;
+
+      if EventID = 'BrowserBack' then
+      begin
+       if PrismBaseClass.Options.BrowserBack then
+        PrismSession.ExecThread(false,
+          Exec_BrowserBack,
+          TValue.From<TPrismForm>(PrismForm),
+          TValue.From<TPrismSession>(PrismSession),
+          TValue.From<Boolean>(LockClient)
+        )
+       else
+       if LockClient then
+        UnLockClient(PrismSession);
       end;
 
       if EventID = 'OnShowPopup' then

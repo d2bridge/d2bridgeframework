@@ -85,12 +85,20 @@ uses
 { TPrismServerHTMLHeaders }
 
 function TPrismServerHTMLHeaders.AddJSCallBackPrismMethods(Session: IPrismSession): string;
+var
+ vDepth: Integer;
 begin
  Result:= FCoreCallBackPrismMethods;
  Result:= StringReplace(Result, '{{UUID}}', Session.UUID, [rfReplaceAll, rfIgnoreCase]);
  Result:= StringReplace(Result, '{{Token}}', Session.Token, [rfReplaceAll, rfIgnoreCase]);
  Result:= StringReplace(Result, '{{FormUUID}}', Session.ActiveForm.FormUUID, [rfReplaceAll, rfIgnoreCase]);
  Result:= StringReplace(Result, '{{ControlID}}', Session.ActiveForm.FormUUID, [rfReplaceAll, rfIgnoreCase]);
+
+ // 0 = only PrimaryForm on stack; each Show of another form increments
+ vDepth:= 0;
+ if Assigned(Session.D2BridgeForms) and (Session.D2BridgeForms.Count > 0) then
+  vDepth:= Session.D2BridgeForms.Count - 1;
+ Result:= StringReplace(Result, '{{browserbackdepth}}', IntToStr(vDepth), [rfReplaceAll, rfIgnoreCase]);
 end;
 
 
@@ -386,6 +394,16 @@ begin
   Result:= StringReplace(Result, '{{d2bridgeloader}}', 'true', [rfIgnoreCase])
  else
   Result:= StringReplace(Result, '{{d2bridgeloader}}', 'false', [rfIgnoreCase]);
+
+ if PrismBaseClass.Options.BrowserBack then
+  Result:= StringReplace(Result, '{{browserback}}', 'true', [rfIgnoreCase])
+ else
+  Result:= StringReplace(Result, '{{browserback}}', 'false', [rfIgnoreCase]);
+
+ if PrismBaseClass.Options.BrowserBackStayOnHome then
+  Result:= StringReplace(Result, '{{browserbackstayonhome}}', 'true', [rfIgnoreCase])
+ else
+  Result:= StringReplace(Result, '{{browserbackstayonhome}}', 'false', [rfIgnoreCase]);
 end;
 
 
@@ -699,14 +717,7 @@ end;
 
 procedure TPrismServerHTMLHeaders.ReloadPage(Session: TPrismSession);
 begin
- //Session.ExecJS('window.location.href = ''reloadpage?token='+ Session.Token +'&prismsession='+ Session.UUID +''';');
-// Session.ExecJS(JSReloadPage.HTMLDoc.Text);
-
- // Obtenha a URL atual
- //Session.ExecJS('window.location.href = window.location.href + ''reloadpage?token='+ Session.Token +'&prismsession='+ Session.UUID +''';');
-
  Session.SetReloading(true);
-
 
  Session.ExecJS
  (
@@ -723,10 +734,6 @@ begin
   'isReloadPage = true;' + sLineBreak +
   'location.reload(true);'
  );
-
-
-
-
 end;
 
 end.

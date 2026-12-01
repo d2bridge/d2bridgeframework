@@ -81,6 +81,7 @@ uses
 {$ENDIF}
 
 
+
 { TD2BridgePrismForm }
 
 procedure TD2BridgePrismForm.AddNested(AD2BridgeForm: TObject);

@@ -1757,6 +1757,9 @@ begin
      '});',
      true
     );
+
+   if PrismBaseClass.Options.BrowserBack then
+    PrismSession.ExecJS('D2B_Push("popup");');
   end;
 end;
 

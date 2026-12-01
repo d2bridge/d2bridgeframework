@@ -3,12 +3,15 @@
 let PrismcurrentURL = new URL(window.location.href);
 if (PrismcurrentURL.search) {
   PrismcurrentURL.search = "";
-  window.history.replaceState({}, document.title, PrismcurrentURL.href);
+  // Keep d2b state when BrowserBack is active (empty {} breaks Back detection)
+  var _d2bSt = (history.state && history.state.d2b) ? history.state : ((typeof d2bridgeBrowserBack !== 'undefined' && d2bridgeBrowserBack) ? { d2b: 1, kind: 'urlclean' } : {});
+  window.history.replaceState(_d2bSt, document.title, PrismcurrentURL.href);
 }
 
 
 if (window.location.href.indexOf('#') > -1) {
-  history.replaceState({}, document.title, window.location.pathname);
+  var _d2bStHash = (history.state && history.state.d2b) ? history.state : ((typeof d2bridgeBrowserBack !== 'undefined' && d2bridgeBrowserBack) ? { d2b: 1, kind: 'urlclean' } : {});
+  history.replaceState(_d2bStHash, document.title, window.location.pathname);
 }
 
 var d2bridge = {
@@ -761,6 +764,108 @@ if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", d2bridgeFixAutoScroll);     
     window.addEventListener("load", d2bridgeAddIdleDetectEvent);        
     window.addEventListener("load", d2bridgeFinishEvent);            
+}
+
+
+window.D2BridgeBrowserBack = window.D2BridgeBrowserBack || {
+  enabled: false,
+  stayOnHome: true,
+  ignorePop: false,
+  listenerBound: false,
+  suppressUntil: 0,
+  uuid: '',
+  token: '',
+  formUUID: ''
+};
+
+function D2B_Push(kind) {
+  if (!window.D2BridgeBrowserBack || !window.D2BridgeBrowserBack.enabled) return;
+  window.D2BridgeBrowserBack.ignorePop = true;
+  window.D2BridgeBrowserBack.suppressUntil = Date.now() + 500;
+  try {
+    history.pushState({ d2b: 1, kind: kind || 'trap' }, '');
+  } catch (e) { }
+  setTimeout(function () { window.D2BridgeBrowserBack.ignorePop = false; }, 50);
+}
+
+function D2B_SyncBack() {
+  if (!window.D2BridgeBrowserBack || !window.D2BridgeBrowserBack.enabled) return;
+  window.D2BridgeBrowserBack.ignorePop = true;
+  window.D2BridgeBrowserBack.suppressUntil = Date.now() + 500;
+  try {
+    history.back();
+  } catch (e) { }
+  setTimeout(function () { window.D2BridgeBrowserBack.ignorePop = false; }, 100);
+}
+
+function D2B_ArmTrap(formUUID) {
+  if (!window.D2BridgeBrowserBack || !window.D2BridgeBrowserBack.enabled) return;
+  window.D2BridgeBrowserBack.ignorePop = true;
+  window.D2BridgeBrowserBack.suppressUntil = Date.now() + 500;
+  try {
+    history.replaceState({ d2b: 1, kind: 'page', form: formUUID || '' }, '');
+    history.pushState({ d2b: 1, kind: 'trap', form: formUUID || '' }, '');
+  } catch (e) { }
+  setTimeout(function () { window.D2BridgeBrowserBack.ignorePop = false; }, 50);
+}
+
+function D2B_InitBrowserBack(uuid, token, formUUID, depth) {
+  if (typeof d2bridgeBrowserBack === 'undefined' || !d2bridgeBrowserBack) return;
+
+  window.D2BridgeBrowserBack.enabled = true;
+  window.D2BridgeBrowserBack.stayOnHome = (typeof d2bridgeBrowserBackStayOnHome === 'undefined') ? true : !!d2bridgeBrowserBackStayOnHome;
+  window.D2BridgeBrowserBack.uuid = uuid || '';
+  window.D2BridgeBrowserBack.token = token || '';
+  window.D2BridgeBrowserBack.formUUID = formUUID || '';
+  window.D2BridgeBrowserBack.suppressUntil = Date.now() + 800;
+
+  // Trap pattern: each page view gets one extra history entry.
+  // Menu/Show only reloads — never runs Back. Only real browser Back hits the trap.
+  D2B_ArmTrap(formUUID);
+
+  if (!window.D2BridgeBrowserBack.listenerBound) {
+    window.D2BridgeBrowserBack.listenerBound = true;
+    window.addEventListener('popstate', function (e) {
+      if (!window.D2BridgeBrowserBack || !window.D2BridgeBrowserBack.enabled) return;
+      if (window.D2BridgeBrowserBack.ignorePop) return;
+      if (Date.now() < (window.D2BridgeBrowserBack.suppressUntil || 0)) return;
+      if (typeof isReloadPage !== 'undefined' && isReloadPage) return;
+      if (typeof vpageloadcomplete !== 'undefined' && vpageloadcomplete !== true) return;
+
+      // Re-trap sync BEFORE server roundtrip — blocks double-Back from leaving to Login
+      window.D2BridgeBrowserBack.ignorePop = true;
+      window.D2BridgeBrowserBack.suppressUntil = Date.now() + 600;
+      try {
+        history.pushState({
+          d2b: 1,
+          kind: 'trap',
+          form: window.D2BridgeBrowserBack.formUUID || ''
+        }, '');
+      } catch (err) { }
+      setTimeout(function () { window.D2BridgeBrowserBack.ignorePop = false; }, 50);
+
+      // Left our history (e.g. toward Login) — stay in app, do not notify close
+      if (!e.state || !e.state.d2b) return;
+
+      try {
+        PrismServer().ExecEvent(
+          window.D2BridgeBrowserBack.uuid,
+          window.D2BridgeBrowserBack.token,
+          window.D2BridgeBrowserBack.formUUID,
+          window.D2BridgeBrowserBack.formUUID,
+          'BrowserBack',
+          '&',
+          true
+        );
+      } catch (err) { }
+    });
+
+    window.addEventListener('pageshow', function (e) {
+      if (!e.persisted) return;
+      if (typeof d2bridgeBrowserBack === 'undefined' || !d2bridgeBrowserBack) return;
+      try { location.reload(); } catch (err) { }
+    });
+  }
 }
 
 

@@ -93,6 +93,7 @@ type
    FLockName: TList<string>;
    FFileDownloads: TDictionary<string, string>;
    FClosing: Boolean;
+   FBrowserBackProcessing: Boolean;
    FInfoConnection: IPrismSessionInfo;
    FURI: IPrismURI;
    FClipboard: IPrismClipboard;
@@ -273,6 +274,7 @@ type
    property FileDownloads: TDictionary<string, string> read GetFileDownloads;
    property FormatSettings: TFormatSettings read GetFormatSettings write SetFormatSettings;
    property WebSocketContext: {$IFDEF USE_MORMOT2}TWebSocketServerSocket{$ELSE}TIdContext{$ENDIF} read GetWebSocketContext write SetWebSocketContext;
+   property BrowserBackProcessing: Boolean read FBrowserBackProcessing write FBrowserBackProcessing;
  end;
 
 const
@@ -414,6 +416,7 @@ begin
    FActive:= true;
    FRecovering:= false;
    FClosing:= false;
+   FBrowserBackProcessing:= false;
    FCheckingConn:= false;
    FPrismBaseClass:= AOwner;
    FStabilizedConn:= false;

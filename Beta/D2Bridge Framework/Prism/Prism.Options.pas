@@ -94,6 +94,8 @@ type
    FSecurity: IPrismOptionSecurity;
    FUseMainThread: Boolean;
    FLogFileMode: TPrismLogFileMode;
+   FBrowserBack: Boolean;
+   FBrowserBackStayOnHome: Boolean;
    function GetLanguage: string;
    procedure SetLanguage(AValue: string);
    function GetLoading: Boolean;
@@ -174,6 +176,10 @@ type
    function GetPathTempSessions: string;
    procedure SetPathTemp(const Value: string);
    procedure SetPathTempSessions(const Value: string);
+   function GetBrowserBack: Boolean;
+   procedure SetBrowserBack(const Value: Boolean);
+   function GetBrowserBackStayOnHome: Boolean;
+   procedure SetBrowserBackStayOnHome(const Value: Boolean);
   public
    constructor Create;
    destructor Destroy; override;
@@ -220,6 +226,8 @@ type
    property HeartBeatTime: integer read GetHeartBeatTime write SetHeartBeatTime;
    property ShowError500Page: boolean read GetShowError500Page write SetShowError500Page;
    property UseMainThread: Boolean read GetUseMainThread write SetUseMainThread;
+   property BrowserBack: Boolean read GetBrowserBack write SetBrowserBack;
+   property BrowserBackStayOnHome: Boolean read GetBrowserBackStayOnHome write SetBrowserBackStayOnHome;
 
  end;
 
@@ -263,6 +271,8 @@ begin
   FVCLStyles:= true;
   FShowError500Page:= IsDebuggerPresent;
   FUseMainThread:= true;
+  FBrowserBack:= false;
+  FBrowserBackStayOnHome:= true;
   FLogAccess:= false;
   FLogHang:= false;
   FResourceMonitor:= false;
@@ -777,6 +787,26 @@ end;
 procedure TPrismOptions.SetVCLStyles(const Value: Boolean);
 begin
   FVCLStyles:= Value;
+end;
+
+function TPrismOptions.GetBrowserBack: Boolean;
+begin
+  Result:= FBrowserBack;
+end;
+
+procedure TPrismOptions.SetBrowserBack(const Value: Boolean);
+begin
+  FBrowserBack:= Value;
+end;
+
+function TPrismOptions.GetBrowserBackStayOnHome: Boolean;
+begin
+  Result:= FBrowserBackStayOnHome;
+end;
+
+procedure TPrismOptions.SetBrowserBackStayOnHome(const Value: Boolean);
+begin
+  FBrowserBackStayOnHome:= Value;
 end;
 
 end.

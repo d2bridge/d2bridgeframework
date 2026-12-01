@@ -9,6 +9,10 @@
          
          PrismServer().ExecEvent("{{UUID}}", "{{Token}}", "{{FormUUID}}", "{{ControlID}}", "AfterPageLoad", "", false);
 
+         if (typeof D2B_InitBrowserBack === 'function') {
+            D2B_InitBrowserBack("{{UUID}}", "{{Token}}", "{{FormUUID}}", "{{browserbackdepth}}");
+         }
+
          UnLockThreadClient();
       } else {
 
