@@ -76,7 +76,8 @@
         "Text": "Utracono połączenie z serwerem. Połączenie zostanie automatycznie przywrócone, gdy serwer będzie online"
     },
     "Messages": {
-        "SessionIdleTimeOut": "Twoja sesja wkrótce zostanie zakończona z powodu braku aktywności"
+        "SessionIdleTimeOut": "Twoja sesja wkrótce zostanie zakończona z powodu braku aktywności",
+        "SessionInactive": "Sesja nieaktywna. Zostaniesz przekierowany do ekranu logowania."
     },
     "Error429": {
         "Title": "Zbyt wiele połączeń",

@@ -76,7 +76,8 @@
         "Text": "Die Verbindung zum Server wurde unterbrochen und wird automatisch wiederhergestellt, sobald Sie wieder online mit dem Server verbunden sind"
     },
     "Messages": {
-        "SessionIdleTimeOut": "Ihre Sitzung wird aufgrund von Inaktivität bald beendet"
+        "SessionIdleTimeOut": "Ihre Sitzung wird aufgrund von Inaktivität bald beendet",
+        "SessionInactive": "Inaktive Sitzung. Sie werden zum Anmeldebildschirm weitergeleitet."
     },
     "Error429": {
         "Title": "Zu viele Verbindungen",

@@ -162,12 +162,17 @@ end;
 
 procedure TForm_CrudTemplate.BeginRender;
 begin
-if FStartCard = FCrud_CardSearch then
-  FCrud_CardSearch.PrismControl.Visible:= true
- else
+ // Em Edit/Insert (ex.: F5/ReloadPage) mantém o card de dados;
+ // caso contrário respeita FStartCard (Search ou Data).
+ if (FActiveOperation in [OpEdit, OpInsert]) or (FStartCard = FCrud_CardData) then
+ begin
   FCrud_CardSearch.PrismControl.Visible:= false;
-
- FCrud_CardData.PrismControl.Visible:= not FCrud_CardSearch.PrismControl.Visible;
+  FCrud_CardData.PrismControl.Visible:= true;
+ end else
+ begin
+  FCrud_CardSearch.PrismControl.Visible:= true;
+  FCrud_CardData.PrismControl.Visible:= false;
+ end;
 
  if not isNestedContext then
  if Crud_PanelTitle.Caption <> '' then
@@ -545,7 +550,14 @@ procedure TForm_CrudTemplate.EndRender;
 begin
  inherited;
 
- CrudOperation(OPOpen);
+ // ReloadPage/F5: não forçar OPOpen se já estava em edição/inclusão,
+ // senão o template volta sempre para a consulta.
+ if FActiveOperation in [OpEdit, OpInsert] then
+ begin
+  FCrud_CardSearch.PrismControl.AsControl.Visible:= false;
+  FCrud_CardData.PrismControl.AsControl.Visible:= true;
+ end else
+  CrudOperation(OPOpen);
 end;
 
 procedure TForm_CrudTemplate.ExportD2Bridge;

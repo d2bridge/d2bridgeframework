@@ -76,7 +76,8 @@
         "Text": "La conexión con el servidor se perdió y volverá automáticamente una vez que estés en línea con el servidor nuevamente"
     },
     "Messages": {
-        "SessionIdleTimeOut": "Su sesión pronto se terminará por inactividad"
+        "SessionIdleTimeOut": "Su sesión pronto se terminará por inactividad",
+        "SessionInactive": "Sesión inactiva. Será redirigido a la pantalla de inicio de sesión."
     },
     "Error429": {
         "Title": "Demasiadas conexiones",

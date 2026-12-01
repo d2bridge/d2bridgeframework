@@ -76,7 +76,8 @@
         "Text": "Sunucuyla bağlantı kesildi ve sunucuyla tekrar çevrimiçi olduğunuzda otomatik olarak geri gelecektir."
     },
     "Messages": {
-        "SessionIdleTimeOut": "Etkin olmamanız nedeniyle oturumunuz yakında sonlandırılacak"
+        "SessionIdleTimeOut": "Etkin olmamanız nedeniyle oturumunuz yakında sonlandırılacak",
+        "SessionInactive": "Oturum etkin değil. Giriş ekranına yönlendirileceksiniz."
     },
     "Error429": {
         "Title": "Çok Fazla Bağlantı",

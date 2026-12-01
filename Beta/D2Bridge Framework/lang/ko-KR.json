@@ -76,7 +76,8 @@
         "Text": "서버와의 연결이 끊어졌으며 서버가 다시 온라인 상태가 되면 자동으로 다시 연결됩니다."
     },
     "Messages": {
-        "SessionIdleTimeOut": "비활성으로 인해 세션이 곧 종료됩니다."
+        "SessionIdleTimeOut": "비활성으로 인해 세션이 곧 종료됩니다.",
+        "SessionInactive": "세션이 비활성입니다. 로그인 화면으로 이동합니다."
     },
     "Error429": {
         "Title": "연결이 너무 많습니다",

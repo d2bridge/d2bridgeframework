@@ -414,6 +414,10 @@ begin
  //secounds to set Session in Idle
  //D2BridgeServerController.Prism.Options.SessionIdleTimeOut:= 0;
 
+ // Browser Back + F5 soft reload (enabled by default for new projects)
+ D2BridgeServerController.Prism.Options.BrowserBack:= true;
+ D2BridgeServerController.Prism.Options.BrowserBackStayOnHome:= true;
+ D2BridgeServerController.Prism.Options.F5Reload:= true;
 
  //D2BridgeServerController.Prism.Options.IncludeJQuery:= true;
 

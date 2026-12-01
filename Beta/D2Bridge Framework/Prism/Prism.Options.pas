@@ -96,6 +96,7 @@ type
    FLogFileMode: TPrismLogFileMode;
    FBrowserBack: Boolean;
    FBrowserBackStayOnHome: Boolean;
+   FF5Reload: Boolean;
    function GetLanguage: string;
    procedure SetLanguage(AValue: string);
    function GetLoading: Boolean;
@@ -180,6 +181,8 @@ type
    procedure SetBrowserBack(const Value: Boolean);
    function GetBrowserBackStayOnHome: Boolean;
    procedure SetBrowserBackStayOnHome(const Value: Boolean);
+   function GetF5Reload: Boolean;
+   procedure SetF5Reload(const Value: Boolean);
   public
    constructor Create;
    destructor Destroy; override;
@@ -228,6 +231,7 @@ type
    property UseMainThread: Boolean read GetUseMainThread write SetUseMainThread;
    property BrowserBack: Boolean read GetBrowserBack write SetBrowserBack;
    property BrowserBackStayOnHome: Boolean read GetBrowserBackStayOnHome write SetBrowserBackStayOnHome;
+   property F5Reload: Boolean read GetF5Reload write SetF5Reload;
 
  end;
 
@@ -273,6 +277,7 @@ begin
   FUseMainThread:= true;
   FBrowserBack:= false;
   FBrowserBackStayOnHome:= true;
+  FF5Reload:= false;
   FLogAccess:= false;
   FLogHang:= false;
   FResourceMonitor:= false;
@@ -807,6 +812,16 @@ end;
 procedure TPrismOptions.SetBrowserBackStayOnHome(const Value: Boolean);
 begin
   FBrowserBackStayOnHome:= Value;
+end;
+
+function TPrismOptions.GetF5Reload: Boolean;
+begin
+  Result:= FF5Reload;
+end;
+
+procedure TPrismOptions.SetF5Reload(const Value: Boolean);
+begin
+  FF5Reload:= Value;
 end;
 
 end.

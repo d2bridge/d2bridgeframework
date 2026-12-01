@@ -76,7 +76,8 @@
         "Text": "The connection to the server has been lost and will automatically come back once you are online with the server again"
     },
     "Messages": {
-        "SessionIdleTimeOut": "Your session will soon be terminated due to inactivity"
+        "SessionIdleTimeOut": "Your session will soon be terminated due to inactivity",
+        "SessionInactive": "Inactive session. You will be redirected to the login screen."
     },
     "Error429": {
         "Title": "Too Many Connections",

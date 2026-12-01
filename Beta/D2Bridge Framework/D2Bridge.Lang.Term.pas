@@ -242,6 +242,7 @@ type
 
   public
    function SessionIdleTimeOut: string;
+   function SessionInactive: string;
    function UserOrPasswordInvalid: string;
  end;
 
@@ -663,6 +664,11 @@ end;
 function TD2BridgeTermMessages.SessionIdleTimeOut: string;
 begin
  Result:= Language.Translate(Context, 'SessionIdleTimeOut');
+end;
+
+function TD2BridgeTermMessages.SessionInactive: string;
+begin
+ Result:= Language.Translate(Context, 'SessionInactive');
 end;
 
 function TD2BridgeTermMessages.UserOrPasswordInvalid: string;

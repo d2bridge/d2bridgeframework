@@ -76,7 +76,8 @@
         "Text": "Conexiunea cu serverul a fost pierdută și va fi restabilită automat odată ce sunteți din nou online."
     },
     "Messages": {
-        "SessionIdleTimeOut": "Sesiunea dvs. va fi încheiată în curând din cauza inactivității"
+        "SessionIdleTimeOut": "Sesiunea dvs. va fi încheiată în curând din cauza inactivității",
+        "SessionInactive": "Sesiune inactivă. Veți fi redirecționat către ecranul de autentificare."
     },
     "Error429": {
         "Title": "Prea Multe Conexiuni",

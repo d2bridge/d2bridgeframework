@@ -76,7 +76,8 @@
         "Text": "La connexion au serveur a été perdue et sera rétablie automatiquement dès que vous serez à nouveau en ligne avec le serveur"
     },
     "Messages": {
-        "SessionIdleTimeOut": "Votre session sera bientôt terminée en raison de l'inactivité"
+        "SessionIdleTimeOut": "Votre session sera bientôt terminée en raison de l'inactivité",
+        "SessionInactive": "Session inactive. Vous serez redirigé vers l'écran de connexion."
     },
     "Error429": {
         "Title": "Trop de connexions",
