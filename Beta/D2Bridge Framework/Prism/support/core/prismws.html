@@ -66,7 +66,14 @@ function startPrismServer() {
 
 
     prismws.addEventListener('close', function(event) {
-        if (!isReloadPage) {
+        // SoftReload / botão refresh: cookies D2Bridge_ReloadPage já armados
+        var softReloading = false;
+        try {
+          softReloading = (typeof isReloadPage !== 'undefined' && isReloadPage) ||
+            (typeof document !== 'undefined' && document.cookie && document.cookie.indexOf('D2Bridge_ReloadPage=true') >= 0);
+        } catch (e) { softReloading = (typeof isReloadPage !== 'undefined' && isReloadPage); }
+
+        if (!softReloading) {
                 clearInterval(prismwshb);
                 prismwshb = null;
 
@@ -84,10 +91,10 @@ function startPrismServer() {
                                 hideOverlayError();
                             } else
                             if (response.status === 401) {
-                                location.reload(true);
+                                location.reload();
                             } else
                             if (response.status === 200) {
-                                location.reload(true);
+                                location.reload();
                             } else {
                                 setTimeout(checkSiteStatus, 1000);
                             }

@@ -132,15 +132,16 @@ end;
 procedure TPrismSessionStatusHelper.Exec_ShowMessageSessionIdle;
 begin
  try
+  // Sim = permanecer na sessão; Não = encerrar
   if Self.MessageDlg(Self.LangNav.Messages.SessionIdleTimeOut, TMsgDlgType.mtwarning, [TMsgDlgBtn.mbyes,TMsgDlgBtn.mbno], 0) = mrYes then
+  begin
+   Self.SetIdleSeconds(0);
+   Self.SetIdle(false);
+  end else
   begin
    if (not (Self.Closing)) and (not (csDestroying in self.ComponentState)) then
     if not (Self.Closing) then
      Self.Close(true);
-  end else
-  begin
-   Self.SetIdleSeconds(0);
-   Self.SetIdle(false);
   end;
  except
  end;

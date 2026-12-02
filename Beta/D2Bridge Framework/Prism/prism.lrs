@@ -95,83 +95,85 @@ LazarusResources.Add('PRISM_Support_Assets_JS_PrismServer','JS',[
   +'   sendWhenConnected(eventObject);'#13#10'    }'#13#10'}'
 ]);
 LazarusResources.Add('PRISM_Support_Assets_JS_D2BridgeLoader','JS',[
-  'function LockThreadClient()'#13#10'{'#13#10'    requestAnimationFrame(() => '
-  +'{'#13#10'     if (d2bridgeloader) {'#13#10'        hided2bridgeloader = fal'
-  +'se;'#13#10'        let _d2bridge_loader = document.getElementById(''d2bridg'
-  +'e-loader'');'#13#10'        _d2bridge_loader.style.backgroundColor = "";'#13
-  +#10'        $(''#d2bridge-loader'').show();'#13#10#13#10'        setTimeout('
-  +'() => {'#13#10'           if (d2bridgeloader) {'#13#10'              if (!h'
-  +'ided2bridgeloader) {'#13#10'                 let _d2bridge_loader = documen'
-  +'t.getElementById(''d2bridge-loader'');'#13#10'                 _d2bridge_lo'
-  +'ader.style.backgroundColor = "rgba(255, 255, 255, 0.2)";'#13#10'           '
-  +'      let _d2bridge_loader_wrapp = document.getElementById(''d2bridge_loade'
-  +'r_wrapp'');'#13#10'                 if (_d2bridge_loader_wrapp) {'#13#10'  '
-  +'                  _d2bridge_loader_wrapp.style.display = ''flex'';'#13#10' '
-  +'                }'#13#10'              }'#13#10'           }'#13#10'       '
-  +' }, waitd2bridgeloader);'#13#10'     }'#13#10'  });'#13#10'}'#13#10#13#10'f'
-  +'unction UnLockThreadClient()'#13#10'{'#13#10'  hided2bridgeloader = true;'
-  +#13#10'  requestAnimationFrame(() => {'#13#10'     if (d2bridgeloader) {'#13
-  +#10'        $(''#d2bridge-loader'').hide();'#13#10'        let _d2bridge_loa'
-  +'der_wrapp = document.getElementById(''d2bridge_loader_wrapp'');'#13#10'    '
-  +'    if (_d2bridge_loader_wrapp) {'#13#10'           _d2bridge_loader_wrapp.'
-  +'style.display = ''none'';'#13#10'        }'#13#10'     }'#13#10'  });'#13#10
-  +'}'#13#10#13#10'function IsThreadClientLocked() {'#13#10'  let loader = docu'
-  +'ment.getElementById(''d2bridge-loader'');'#13#10'  if (!loader) return fals'
-  +'e;'#13#10#13#10'  let isVisible = loader.offsetParent !== null || loader.st'
-  +'yle.display !== ''none'';'#13#10'  return isVisible && !hided2bridgeloader;'
-  +#13#10'}'#13#10#13#10#13#10'$(document).ready(function() {'#13#10'    var ht'
-  +'mlString = `'#13#10'        <div id="d2bridge-loader" style="display: none;'
-  +'">'#13#10'            <div class="d2bridge-loader-wrapp" id="d2bridge_loade'
-  +'r_wrapp" style="display: none;">'#13#10'                <div class="d2bridg'
-  +'e-loader-item">'#13#10'                    <p class="d2bridge-loader-text">'
-  +'{{_d!Loader,WaitText_}}</p>'#13#10'                    <div class="d2bridge'
-  +'-loader-ball-box ball-1"></div>'#13#10'                    <div class="d2br'
-  +'idge-loader-ball-box ball-2"></div>'#13#10'                    <div class="'
-  +'d2bridge-loader-ball-box ball-3"></div>'#13#10'                </div>'#13#10
-  +'            </div>'#13#10'        </div>'#13#10'    `;'#13#10#13#10'    var'
-  +' tempContainer = document.createElement("div");'#13#10'    tempContainer.in'
-  +'nerHTML = htmlString;'#13#10#13#10'    document.body.appendChild(tempContai'
-  +'ner);'#13#10#13#10'    var cssString = `'#13#10'        /*--------D2Bridge '
-  +'Loader----------*/'#13#10'        #d2bridge-loader {'#13#10'            dis'
-  +'play: block;'#13#10'            position: fixed;'#13#10'            top: 0;'
-  +#13#10'            left: 0;'#13#10'            width: 100%;'#13#10'         '
-  +'   height: 100%;'#13#10'            /*background-color: rgba(255, 255, 255,'
-  +' 0.1);*/'#13#10'            z-index: 9999;'#13#10'        }'#13#10#13#10'  '
-  +'      .d2bridge-loader-wrapp {'#13#10'            /*display: flex;*/'#13#10
-  +'            flex-direction: column;'#13#10'            align-items: center;'
-  +#13#10'            justify-content: center;'#13#10'            position: abs'
-  +'olute;'#13#10'            text-align: center;'#13#10'            top: 50%;'
-  +#13#10'            left: 50%;'#13#10'            transform: translate(-50%, '
-  +'-50%);'#13#10'            background-color: white;'#13#10'            paddi'
-  +'ng: 3em;'#13#10'            border: 1px groove darkgray;'#13#10'           '
-  +' border-radius: 10px;'#13#10'            border-width: thin;'#13#10'       '
-  +'     box-shadow: 0px 0px 50px rgba(0, 0, 0, 0.35);'#13#10'        }'#13#10
-  +'        '#13#10'        .d2bridge-loader-item .d2bridge-loader-ball-box:nth'
-  +'-last-child(1) {'#13#10'            animation: loading_loader 0.6s 0.1s lin'
-  +'ear infinite;'#13#10'        }'#13#10'        .d2bridge-loader-item .d2brid'
-  +'ge-loader-ball-box:nth-last-child(2) {'#13#10'            animation: loadin'
-  +'g_loader 0.6s 0.2s linear infinite;'#13#10'        }'#13#10'        .d2brid'
-  +'ge-loader-item .d2bridge-loader-ball-box:nth-last-child(3) {'#13#10'       '
-  +'     animation: loading_loader 0.6s 0.3s linear infinite;'#13#10'        }'
-  +#13#10'        '#13#10'        .d2bridge-loader-text {'#13#10'            fo'
-  +'nt-size: 1.2em;'#13#10'        }'#13#10'        '#13#10'        .d2bridge-l'
-  +'oader-ball-box {'#13#10'            display: inline-block;'#13#10'         '
-  +'   width: 15px;'#13#10'            height: 15px;'#13#10'            border-'
-  +'radius: 15px;'#13#10'        }  '#13#10'        '#13#10'        .d2bridge-l'
-  +'oader-ball-box.ball-1 {'#13#10'            background-color: #FA5667;'#13#10
-  ,'        }  '#13#10'        '#13#10'        .d2bridge-loader-ball-box.ball-2'
-  +' {'#13#10'            background-color: #7A45E5;'#13#10'        }  '#13#10
-  +'        '#13#10'        .d2bridge-loader-ball-box.ball-3 {'#13#10'         '
-  +'   background-color: #FAC24C;'#13#10'        }  '#13#10'        '#13#10'   '
-  +'     @keyframes loading_loader {'#13#10'            0 {'#13#10'            '
-  +'    transform: translate(0, 0);'#13#10'            }'#13#10'            50%'
-  +' {'#13#10'                transform: translate(0, 15px);'#13#10'           '
-  +' }'#13#10'            100% {'#13#10'                transform: translate(0,'
-  +' 0);'#13#10'            }'#13#10'        }'#13#10'    `;'#13#10#13#10'    v'
-  +'ar styleSheet = document.createElement(''style'');'#13#10'    styleSheet.ty'
-  +'pe = ''text/css'';'#13#10'    styleSheet.innerText = cssString;'#13#10#13#10
-  +'    document.head.appendChild(styleSheet);'#13#10#13#10'    LockThreadClien'
-  +'t();'#13#10'});'#13#10
+  'var _d2bLockGen = 0;'#13#10#13#10'function LockThreadClient()'#13#10'{'#13#10
+  +'    const myGen = ++_d2bLockGen;'#13#10'    requestAnimationFrame(() => {'
+  +#13#10'     if (d2bridgeloader && myGen === _d2bLockGen) {'#13#10'        hi'
+  +'ded2bridgeloader = false;'#13#10'        let _d2bridge_loader = document.ge'
+  +'tElementById(''d2bridge-loader'');'#13#10'        if (_d2bridge_loader)'#13
+  +#10'          _d2bridge_loader.style.backgroundColor = "";'#13#10'        $('
+  +'''#d2bridge-loader'').show();'#13#10#13#10'        setTimeout(() => {'#13#10
+  +'           if (d2bridgeloader && myGen === _d2bLockGen && !hided2bridgeload'
+  +'er) {'#13#10'                 let _d2bridge_loader = document.getElementByI'
+  +'d(''d2bridge-loader'');'#13#10'                 if (_d2bridge_loader)'#13#10
+  +'                   _d2bridge_loader.style.backgroundColor = "rgba(255, 255,'
+  +' 255, 0.2)";'#13#10'                 let _d2bridge_loader_wrapp = document.'
+  +'getElementById(''d2bridge_loader_wrapp'');'#13#10'                 if (_d2b'
+  +'ridge_loader_wrapp) {'#13#10'                    _d2bridge_loader_wrapp.sty'
+  +'le.display = ''flex'';'#13#10'                 }'#13#10'           }'#13#10
+  +'        }, waitd2bridgeloader);'#13#10'     }'#13#10'  });'#13#10'}'#13#10
+  +#13#10'function UnLockThreadClient()'#13#10'{'#13#10'  _d2bLockGen++;'#13#10
+  +'  hided2bridgeloader = true;'#13#10'  requestAnimationFrame(() => {'#13#10
+  +'     if (d2bridgeloader) {'#13#10'        $(''#d2bridge-loader'').hide();'
+  +#13#10'        let _d2bridge_loader_wrapp = document.getElementById(''d2brid'
+  +'ge_loader_wrapp'');'#13#10'        if (_d2bridge_loader_wrapp) {'#13#10'   '
+  +'        _d2bridge_loader_wrapp.style.display = ''none'';'#13#10'        }'
+  +#13#10'     }'#13#10'  });'#13#10'}'#13#10#13#10'function IsThreadClientLock'
+  +'ed() {'#13#10'  let loader = document.getElementById(''d2bridge-loader'');'
+  +#13#10'  if (!loader) return false;'#13#10#13#10'  let isVisible = loader.of'
+  +'fsetParent !== null || loader.style.display !== ''none'';'#13#10'  return i'
+  +'sVisible && !hided2bridgeloader;'#13#10'}'#13#10#13#10#13#10'$(document).re'
+  +'ady(function() {'#13#10'    var htmlString = `'#13#10'        <div id="d2br'
+  +'idge-loader" style="display: none;">'#13#10'            <div class="d2bridg'
+  +'e-loader-wrapp" id="d2bridge_loader_wrapp" style="display: none;">'#13#10' '
+  +'               <div class="d2bridge-loader-item">'#13#10'                  '
+  +'  <p class="d2bridge-loader-text">{{_d!Loader,WaitText_}}</p>'#13#10'      '
+  +'              <div class="d2bridge-loader-ball-box ball-1"></div>'#13#10'  '
+  +'                  <div class="d2bridge-loader-ball-box ball-2"></div>'#13#10
+  +'                    <div class="d2bridge-loader-ball-box ball-3"></div>'#13
+  +#10'                </div>'#13#10'            </div>'#13#10'        </div>'
+  +#13#10'    `;'#13#10#13#10'    var tempContainer = document.createElement("d'
+  +'iv");'#13#10'    tempContainer.innerHTML = htmlString;'#13#10#13#10'    doc'
+  +'ument.body.appendChild(tempContainer);'#13#10#13#10'    var cssString = `'
+  +#13#10'        /*--------D2Bridge Loader----------*/'#13#10'        #d2bridg'
+  +'e-loader {'#13#10'            display: block;'#13#10'            position: '
+  +'fixed;'#13#10'            top: 0;'#13#10'            left: 0;'#13#10'      '
+  +'      width: 100%;'#13#10'            height: 100%;'#13#10'            /*ba'
+  +'ckground-color: rgba(255, 255, 255, 0.1);*/'#13#10'            z-index: 999'
+  +'9;'#13#10'        }'#13#10#13#10'        .d2bridge-loader-wrapp {'#13#10'  '
+  +'          /*display: flex;*/'#13#10'            flex-direction: column;'#13
+  +#10'            align-items: center;'#13#10'            justify-content: cen'
+  +'ter;'#13#10'            position: absolute;'#13#10'            text-align: '
+  +'center;'#13#10'            top: 50%;'#13#10'            left: 50%;'#13#10' '
+  +'           transform: translate(-50%, -50%);'#13#10'            background-'
+  +'color: white;'#13#10'            padding: 3em;'#13#10'            border: 1'
+  +'px groove darkgray;'#13#10'            border-radius: 10px;'#13#10'        '
+  +'    border-width: thin;'#13#10'            box-shadow: 0px 0px 50px rgba(0,'
+  +' 0, 0, 0.35);'#13#10'        }'#13#10'        '#13#10'        .d2bridge-loa'
+  +'der-item .d2bridge-loader-ball-box:nth-last-child(1) {'#13#10'            a'
+  +'nimation: loading_loader 0.6s 0.1s linear infinite;'#13#10'        }'#13#10
+  +'        .d2bridge-loader-item .d2bridge-loader-ball-box:nth-last-child(2) {'
+  +#13#10'            animation: loading_loader 0.6s 0.2s linear infinite;'#13
+  +#10'        }'#13#10'        .d2bridge-loader-item .d2bridge-loader-ball-box'
+  +':nth-last-child(3) {'#13#10'            animation: loading_loader 0.6s 0.3s'
+  +' linear infinite;'#13#10'        }'#13#10'        '#13#10'        .d2bridge'
+  +'-loader-text {'#13#10'            font-size: 1.2em;'#13#10'        }'#13#10
+  +'        '#13#10'        .d2bridge-loader-ball-box {'#13#10'            disp'
+  +'lay: inline-block;'#13#10'            width: 15px;'#13#10'            heigh'
+  ,'t: 15px;'#13#10'            border-radius: 15px;'#13#10'        }  '#13#10
+  +'        '#13#10'        .d2bridge-loader-ball-box.ball-1 {'#13#10'         '
+  +'   background-color: #FA5667;'#13#10'        }  '#13#10'        '#13#10'   '
+  +'     .d2bridge-loader-ball-box.ball-2 {'#13#10'            background-color'
+  +': #7A45E5;'#13#10'        }  '#13#10'        '#13#10'        .d2bridge-load'
+  +'er-ball-box.ball-3 {'#13#10'            background-color: #FAC24C;'#13#10' '
+  +'       }  '#13#10'        '#13#10'        @keyframes loading_loader {'#13#10
+  +'            0% {'#13#10'                transform: translate(0, 0);'#13#10
+  +'            }'#13#10'            50% {'#13#10'                transform: tr'
+  +'anslate(0, 15px);'#13#10'            }'#13#10'            100% {'#13#10'   '
+  +'             transform: translate(0, 0);'#13#10'            }'#13#10'      '
+  +'  }'#13#10'    `;'#13#10#13#10'    var styleSheet = document.createElement('
+  +'''style'');'#13#10'    styleSheet.type = ''text/css'';'#13#10'    styleShee'
+  +'t.innerText = cssString;'#13#10#13#10'    document.head.appendChild(styleSh'
+  +'eet);'#13#10#13#10'    LockThreadClient();'#13#10'});'#13#10
 ]);
 LazarusResources.Add('PRISM_Support_Assets_JS_JQGrid','JS',[
   '// ==ClosureCompiler=='#13#10'// @compilation_level SIMPLE_OPTIMIZATIONS'#13
