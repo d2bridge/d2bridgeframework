@@ -832,6 +832,45 @@ begin
    except
    end;
   end else
+  if ((vPrismRequest.WebMethod = wmtGET) or (vPrismRequest.WebMethod = wmtHEAD) or (vPrismRequest.WebMethod = wmtPOST)) and
+     (AnsiPos('softreload', LowerCase(vPrismRequest.Path)) > 0) then
+  begin
+   // Botão refresh do navegador: marca Reloading antes do GET da página
+   if PrismBaseClass.Options.F5Reload and
+      PrismBaseClass.Sessions.Exist(vPrismRequest.QueryParams.Values['prismsession'], vPrismRequest.QueryParams.Values['token']) then
+   begin
+    try
+     vPrismSession:= PrismBaseClass.Sessions.Item[vPrismRequest.QueryParams.Values['prismsession']] as TPrismSession;
+     if Assigned(vPrismSession) and (not vPrismSession.Closing) and (not vPrismSession.Destroying) then
+     begin
+      vPrismSession.SetReloading(true);
+      vPrismSession.SetCheckingConn(false);
+     end;
+    except
+    end;
+    c.WriteLn('HTTP/1.1 204 No Content');
+   end else
+    c.WriteLn('HTTP/1.1 401 Unauthorized');
+   c.WriteLn('Connection: Close');
+   c.WriteLn('Server: '+fServerName);
+{$IFDEF D2DOCKER}
+   c.WriteLn('D2DockerInstance: ' + PrismBaseClass.ServerController.D2DockerInstanceAlias);
+{$ENDIF}
+   c.WriteLn('');
+
+   vPrismRequest.Free;
+
+   try
+    if AContext.Connection <> nil then
+     if AContext.Connection.Connected then
+     begin
+      AContext.Connection.IOHandler.Close;
+      AContext.Connection.IOHandler.Free;
+      AContext.Connection.Disconnect;
+     end;
+   except
+   end;
+  end else
   if (AnsiPos(FpathUpload, vPrismRequest.Path) > 0) or (vPrismRequest.IsUploadFile) then
   begin
    if (vPrismRequest.Boundary <> '') and TryStrToInt(vPrismRequest.ContentLength, ContentLength) and (ContentLength > 0)  then
@@ -2262,11 +2301,14 @@ begin
      vCookieParts:= TStringList.Create;
      vCookies.LineBreak:= ';';
      vCookieParts.Delimiter:= '=';
+     vCookieParts.StrictDelimiter:= true;
      vCookies.Text:= Trim(SplittedLine[1]);
 
      for vCookiePair in vCookies do
      begin
-      vCookieParts.DelimitedText := vCookiePair;
+      vCookieParts.DelimitedText := Trim(vCookiePair);
+      if vCookieParts.Count < 2 then
+       Continue;
       if vCookieParts[0] = 'D2Bridge_Token' then
       result.D2BridgeToken:= vCookieParts[1]
       else
@@ -3049,6 +3091,31 @@ begin
       if PrismBaseClass.Sessions.Exist(vPrismRequest.QueryParams.Values['prismsession'], vPrismRequest.QueryParams.Values['token']) then
         Result := HTTP_ACCEPTED
       else
+        Result := HTTP_UNAUTHORIZED;
+{$IFDEF D2DOCKER}
+      Ctxt.AddOutHeader(['D2DockerInstance: ' + PrismBaseClass.ServerController.D2DockerInstanceAlias]);
+{$ENDIF}
+      Exit;
+    end;
+
+    if ((vPrismRequest.WebMethod = wmtGET) or (vPrismRequest.WebMethod = wmtHEAD) or (vPrismRequest.WebMethod = wmtPOST)) and
+       (AnsiPos('softreload', LowerCase(vPrismRequest.Path)) > 0) then
+    begin
+      // Browser refresh button: mark Reloading before native GET /
+      if PrismBaseClass.Options.F5Reload and
+         PrismBaseClass.Sessions.Exist(vPrismRequest.QueryParams.Values['prismsession'], vPrismRequest.QueryParams.Values['token']) then
+      begin
+        try
+          vPrismSession := PrismBaseClass.Sessions.Item[vPrismRequest.QueryParams.Values['prismsession']] as TPrismSession;
+          if Assigned(vPrismSession) and (not vPrismSession.Closing) and (not vPrismSession.Destroying) then
+          begin
+            vPrismSession.SetReloading(true);
+            vPrismSession.SetCheckingConn(false);
+          end;
+        except
+        end;
+        Result := 204;
+      end else
         Result := HTTP_UNAUTHORIZED;
 {$IFDEF D2DOCKER}
       Ctxt.AddOutHeader(['D2DockerInstance: ' + PrismBaseClass.ServerController.D2DockerInstanceAlias]);

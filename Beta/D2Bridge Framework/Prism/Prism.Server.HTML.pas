@@ -621,6 +621,15 @@ begin
   if not Assigned(vPrismSession) then
    vPrismSession:= (PrismBaseClass.Sessions.Item[APrismWSContext.PrismSessionUUID] as TPrismSession);
 
+  // SoftReload/F5: sessão existente recuperada — limpa estado de disconnect do unload
+  if Assigned(vPrismSession) and APrismRequest.ReloadPage then
+  begin
+   vPrismSession.SetReloading(true);
+   vPrismSession.SetCheckingConn(false);
+   if vPrismSession.Disconnected then
+    vPrismSession.SetDisconnect(false);
+  end;
+
   if Assigned(vPrismSession) and
      (not vPrismSession.Closing) and
      (not (vPrismSession.Destroying)) and

@@ -529,6 +529,26 @@ begin
  ParamStrings:= nil;
  PrismComponentsJSONArray:= nil;
 
+ // F5 SoftReload: mark session BEFORE page unload (same as server ReloadPage)
+ if SameText(EventID, 'SoftReload') and (UUID <> '') and (Token <> '') then
+ begin
+  if PrismBaseClass.Sessions.Exist(UUID) then
+  begin
+   PrismSession:= (PrismBaseClass.Sessions.Item[UUID] as TPrismSession);
+   if Assigned(PrismSession) and
+      (PrismSession.Token = Token) and
+      (not PrismSession.Destroying) and
+      (not PrismSession.Closing) then
+   begin
+    if PrismBaseClass.Options.F5Reload then
+     PrismSession.SetReloading(true);
+    PrismSession.SetCheckingConn(false);
+    Result:= 'ok';
+   end;
+  end;
+  Exit;
+ end;
+
  if (UUID <> '') and (Token <> '') and (FormUUID <> '') and (ID <> '') and (EventID <> '') then
  begin
   if PrismBaseClass.Sessions.Exist(UUID) then
@@ -801,9 +821,15 @@ begin
                 TValue.From<Boolean>(LockClient)
               );
               //Exec_CallEvent(FEvent, PrismSession, ParamStrings.Text, LockClient);
-        end;
+             end
+             else
+             if LockClient then
+              UnLockClient(PrismSession);
        end;
-      end;
+      end
+      else
+      if LockClient then
+       UnLockClient(PrismSession);
      end;
     end;
 

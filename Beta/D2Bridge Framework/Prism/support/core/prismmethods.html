@@ -889,6 +889,86 @@ function D2B_ShowSessionInactive(thenFn) {
   done();
 }
 
+function D2B_SoftReloadCookiePath() {
+  // IMPORTANTE: usar o pathname real da página (AppBase), NÃO connectionInfo.pathPrefix.
+  // Com AppBase "/", o framework injeta pathPrefix="/appbasedefault" só para roteamento WS.
+  // Cookie com path /appbasedefault/ NÃO é enviado no GET "/" → nova sessão → volta ao Login.
+  var path = '/';
+  try {
+    path = window.location.pathname || '/';
+  } catch (e) {
+    path = '/';
+  }
+  return path || '/';
+}
+
+function D2B_SoftReloadCreds() {
+  var token = '';
+  var uuid = '';
+  try {
+    if (typeof connectionInfo !== 'undefined' && connectionInfo) {
+      token = connectionInfo.token || '';
+      uuid = connectionInfo.prismsession || '';
+    }
+  } catch (e) { }
+  try {
+    if ((!token || !uuid) && window.sessionStorage) {
+      if (!token) token = sessionStorage.getItem('D2B_Token') || '';
+      if (!uuid) uuid = sessionStorage.getItem('D2B_UUID') || '';
+    }
+  } catch (e2) { }
+  return { token: token, uuid: uuid };
+}
+
+function D2B_RememberSoftReloadCreds() {
+  try {
+    if (typeof connectionInfo === 'undefined' || !connectionInfo) return;
+    if (!window.sessionStorage) return;
+    if (connectionInfo.token) sessionStorage.setItem('D2B_Token', connectionInfo.token);
+    if (connectionInfo.prismsession) sessionStorage.setItem('D2B_UUID', connectionInfo.prismsession);
+  } catch (e) { }
+}
+
+function D2B_ArmSoftReloadCookies(setReloadFlag) {
+  D2B_RememberSoftReloadCreds();
+  var creds = D2B_SoftReloadCreds();
+  if (!creds.token || !creds.uuid) return false;
+  var cookiePath = D2B_SoftReloadCookiePath();
+  // Max-Age curto: renovado periodicamente enquanto a página está viva
+  var maxAge = 15;
+  try {
+    document.cookie = 'D2Bridge_Token=' + creds.token + '; Max-Age=' + maxAge + '; SameSite=Lax; path=' + cookiePath;
+    document.cookie = 'D2Bridge_PrismSession=' + creds.uuid + '; Max-Age=' + maxAge + '; SameSite=Lax; path=' + cookiePath;
+    document.cookie = 'D2Bridge_ReloadPage=true; Max-Age=' + maxAge + '; SameSite=Lax; path=' + cookiePath;
+    if (typeof connectionInfo !== 'undefined' && connectionInfo && connectionInfo.d2dockerinstance) {
+      document.cookie = 'D2DockerInstance=' + connectionInfo.d2dockerinstance + '; Max-Age=' + maxAge + '; SameSite=Lax; path=' + cookiePath;
+    }
+    // Só marcar isReloadPage no unload real — NÃO no armamento periódico
+    if (setReloadFlag && typeof isReloadPage !== 'undefined') isReloadPage = true;
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function D2B_NotifySoftReloadBeacon(token, uuid, formUUID) {
+  // Apenas sendBeacon no unload (XHR sync no pagehide atrasa/impede gravar cookies)
+  try {
+    var base = D2B_SoftReloadCookiePath();
+    if (base.slice(-1) !== '/') base = base + '/';
+    var url = base + 'softreload?token=' + encodeURIComponent(token) +
+      '&prismsession=' + encodeURIComponent(uuid) +
+      '&formuuid=' + encodeURIComponent(formUUID || uuid);
+    if (typeof connectionInfo !== 'undefined' && connectionInfo && connectionInfo.d2dockerinstance) {
+      url += '&d2dockerinstance=' + encodeURIComponent(connectionInfo.d2dockerinstance);
+    }
+    if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
+      return !!navigator.sendBeacon(url);
+    }
+  } catch (e) { }
+  return false;
+}
+
 function D2B_SoftReloadPage() {
   try {
     if (window.location.href.indexOf('#') > -1) {
@@ -896,35 +976,58 @@ function D2B_SoftReloadPage() {
     }
   } catch (e) { }
 
-  var token = (typeof connectionInfo !== 'undefined' && connectionInfo && connectionInfo.token) ? connectionInfo.token : '';
-  var uuid = (typeof connectionInfo !== 'undefined' && connectionInfo && connectionInfo.prismsession) ? connectionInfo.prismsession : '';
-  var currentPath = window.location.pathname;
+  D2B_RememberSoftReloadCreds();
+
+  var creds = D2B_SoftReloadCreds();
+  var token = creds.token;
+  var uuid = creds.uuid;
+  var cookiePath = D2B_SoftReloadCookiePath();
+  var formUUID = uuid;
+  try {
+    if (window.D2BridgeBrowserBack && window.D2BridgeBrowserBack.formUUID)
+      formUUID = window.D2BridgeBrowserBack.formUUID;
+  } catch (e3) { }
 
   if (token && uuid) {
-    try {
-      document.cookie = 'D2Bridge_Token=' + token + '; Max-Age=10; SameSite=Lax; path=' + currentPath;
-      document.cookie = 'D2Bridge_PrismSession=' + uuid + '; Max-Age=10; SameSite=Lax; path=' + currentPath;
-      document.cookie = 'D2Bridge_ReloadPage=true; Max-Age=10; SameSite=Lax; path=' + currentPath;
-      if (connectionInfo.d2dockerinstance) {
-        document.cookie = 'D2DockerInstance=' + connectionInfo.d2dockerinstance + '; Max-Age=10; SameSite=Lax; path=' + currentPath;
+    var doReload = function () {
+      try {
+        if (!D2B_ArmSoftReloadCookies(true)) {
+          D2B_ShowSessionInactive(function () { location.reload(); });
+          return;
+        }
+        location.reload();
+      } catch (err) {
+        D2B_ShowSessionInactive(function () { location.reload(); });
       }
-      if (typeof isReloadPage !== 'undefined') isReloadPage = true;
-      location.reload(true);
-      return;
-    } catch (err) { }
+    };
+
+    // Marca Reloading no server antes do unload (igual ReloadPage server-side)
+    try {
+      if (typeof PrismServer === 'function') {
+        var p = PrismServer().GetFromEvent(uuid, token, formUUID, formUUID, 'SoftReload', '&', false);
+        if (p && typeof p.then === 'function') {
+          p.then(function () { doReload(); }).catch(function () { doReload(); });
+          return;
+        }
+      }
+    } catch (err2) { }
+    doReload();
+    return;
   }
 
   D2B_ShowSessionInactive(function () {
     try {
-      document.cookie = 'D2Bridge_Token=; Max-Age=0; path=' + currentPath;
-      document.cookie = 'D2Bridge_PrismSession=; Max-Age=0; path=' + currentPath;
-      document.cookie = 'D2Bridge_ReloadPage=; Max-Age=0; path=' + currentPath;
+      document.cookie = 'D2Bridge_Token=; Max-Age=0; path=' + cookiePath;
+      document.cookie = 'D2Bridge_PrismSession=; Max-Age=0; path=' + cookiePath;
+      document.cookie = 'D2Bridge_ReloadPage=; Max-Age=0; path=' + cookiePath;
     } catch (e) { }
-    location.reload(true);
+    location.reload();
   });
 }
 
 function D2B_InitF5Reload() {
+  D2B_RememberSoftReloadCreds();
+
   if (typeof d2bridgeF5Reload === 'undefined' || !d2bridgeF5Reload) {
     if (typeof d2bridgeSessionInactive !== 'undefined' && d2bridgeSessionInactive && !window.__d2bSessionInactiveShown) {
       window.__d2bSessionInactiveShown = true;
@@ -944,6 +1047,33 @@ function D2B_InitF5Reload() {
       if (typeof e.stopPropagation === 'function') e.stopPropagation();
       D2B_SoftReloadPage();
     }, true);
+
+    // Cookies já armados ANTES do refresh (pagehide é pouco confiável no Chrome).
+    // Renova a cada 5s (Max-Age 15) para o botão refresh nativo achar ReloadPage no GET.
+    D2B_ArmSoftReloadCookies(false);
+    if (!window.__d2bSoftReloadArmTimer) {
+      window.__d2bSoftReloadArmTimer = setInterval(function () {
+        try { D2B_ArmSoftReloadCookies(false); } catch (eArm) { }
+      }, 5000);
+    }
+
+    var D2B_OnNativeUnload = function () {
+      try {
+        if (typeof isReloadPage !== 'undefined' && isReloadPage) return;
+        var creds = D2B_SoftReloadCreds();
+        if (!creds.token || !creds.uuid) return;
+        // Cookies primeiro; beacon depois (sem XHR sync)
+        D2B_ArmSoftReloadCookies(true);
+        var formUUID = creds.uuid;
+        try {
+          if (window.D2BridgeBrowserBack && window.D2BridgeBrowserBack.formUUID)
+            formUUID = window.D2BridgeBrowserBack.formUUID;
+        } catch (e1) { }
+        D2B_NotifySoftReloadBeacon(creds.token, creds.uuid, formUUID);
+      } catch (e2) { }
+    };
+    window.addEventListener('pagehide', D2B_OnNativeUnload);
+    window.addEventListener('beforeunload', D2B_OnNativeUnload);
   }
 
   if (typeof d2bridgeSessionInactive !== 'undefined' && d2bridgeSessionInactive && !window.__d2bSessionInactiveShown) {
@@ -953,6 +1083,8 @@ function D2B_InitF5Reload() {
 }
 
 if (typeof d2bridgeF5Reload !== 'undefined' && d2bridgeF5Reload) {
+  D2B_InitF5Reload();
+} else if (typeof d2bridgeSessionInactive !== 'undefined' && d2bridgeSessionInactive) {
   D2B_InitF5Reload();
 }
 

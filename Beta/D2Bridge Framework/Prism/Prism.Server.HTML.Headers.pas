@@ -742,7 +742,7 @@ begin
   'if (window.location.href.indexOf(''#'') > -1) {'+ sLineBreak +
   '  history.replaceState({}, document.title, window.location.pathname);'+ sLineBreak +
   '}'+ sLineBreak +
-  'var currentPath = window.location.pathname;'+ sLineBreak +
+  'var currentPath = (typeof D2B_SoftReloadCookiePath === "function") ? D2B_SoftReloadCookiePath() : window.location.pathname;'+ sLineBreak +
   'document.cookie = "D2Bridge_Token=' + Session.Token + '; Max-Age=10; SameSite=Lax; path=" + currentPath;'+ sLineBreak +
   'document.cookie = "D2Bridge_PrismSession=' + Session.UUID + '; Max-Age=10; SameSite=Lax; path=" + currentPath;'+ sLineBreak +
   'document.cookie = "D2Bridge_ReloadPage=true; Max-Age=10; SameSite=Lax; path=" + currentPath;'+ sLineBreak +
@@ -750,7 +750,7 @@ begin
   'document.cookie = "D2DockerInstance=' + D2BridgeManager.ServerController.D2DockerInstanceAlias + '; Max-Age=10; SameSite=Lax; path=" + currentPath;'+ sLineBreak +
 {$ENDIF}
   'isReloadPage = true;' + sLineBreak +
-  'location.reload(true);'
+  'location.reload();'
  );
 end;
 
