@@ -29,11 +29,18 @@ function PrismServerFunctions() {
                 connectionInfo.protocol = "ws";
             }
 
-            if (connectionInfo.pathPrefix !== "/") {
-                prismwsresponse = new WebSocket(connectionInfo.protocol + '://' + connectionInfo.host + ':' + connectionInfo.port + '/websocket' + connectionInfo.pathPrefix + '/connectionresponseparams?token=' + connectionInfo.token + '&prismsession=' + connectionInfo.prismsession + '&channelname=' + connectionInfo.channelname + '&d2dockerinstance=' + connectionInfo.d2dockerinstance + '&viewportinfo=' + encodeURIComponent(D2BridgeGetViewportInfo()), 'd2bridge');
-            } else {
-                prismwsresponse = new WebSocket(connectionInfo.protocol + '://' + connectionInfo.host + ':' + connectionInfo.port + '/websocket' + '/connectionresponseparams?token=' + connectionInfo.token + '&prismsession=' + connectionInfo.prismsession + '&channelname=' + connectionInfo.channelname + '&d2dockerinstance=' + connectionInfo.d2dockerinstance + '&viewportinfo=' + encodeURIComponent(D2BridgeGetViewportInfo()), 'd2bridge');
-            }
+            // Path must be {pathPrefix}/websocket/connectionresponseparams
+            // (same as prismws.html). Old order /websocket{pathPrefix}/... broke
+            // AppBase "/" which uses pathPrefix "/appbasedefault".
+            var vPathPrefix = (connectionInfo.pathPrefix && connectionInfo.pathPrefix !== '/')
+              ? connectionInfo.pathPrefix : '';
+            var vRespUrl = connectionInfo.protocol + '://' + connectionInfo.host + ':' + connectionInfo.port +
+              vPathPrefix + '/websocket/connectionresponseparams?token=' + connectionInfo.token +
+              '&prismsession=' + connectionInfo.prismsession +
+              '&channelname=' + connectionInfo.channelname +
+              '&d2dockerinstance=' + connectionInfo.d2dockerinstance +
+              '&viewportinfo=' + encodeURIComponent(D2BridgeGetViewportInfo());
+            prismwsresponse = new WebSocket(vRespUrl, 'd2bridge');
 
             prismwsresponse.onopen = () => {
                 prismwsresponse.send(message);

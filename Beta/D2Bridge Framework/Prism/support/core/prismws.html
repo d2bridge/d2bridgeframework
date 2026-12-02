@@ -66,12 +66,14 @@ function startPrismServer() {
 
 
     prismws.addEventListener('close', function(event) {
-        // SoftReload / botão refresh: cookies D2Bridge_ReloadPage já armados
+        // Only skip reconnect when THIS page is intentionally unloading (F5 SoftReload /
+        // Form.Show ReloadPage). Do NOT use the standby D2Bridge_ReloadPage cookie alone —
+        // that cookie is kept armed while F5Reload is on and would block reconnect forever
+        // after login / Show (flash loop or stuck login).
         var softReloading = false;
         try {
-          softReloading = (typeof isReloadPage !== 'undefined' && isReloadPage) ||
-            (typeof document !== 'undefined' && document.cookie && document.cookie.indexOf('D2Bridge_ReloadPage=true') >= 0);
-        } catch (e) { softReloading = (typeof isReloadPage !== 'undefined' && isReloadPage); }
+          softReloading = (typeof isReloadPage !== 'undefined' && isReloadPage === true);
+        } catch (e) { softReloading = false; }
 
         if (!softReloading) {
                 clearInterval(prismwshb);
