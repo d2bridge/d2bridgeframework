@@ -53,6 +53,7 @@ object Form1: TForm1
       Caption = 'Main'
       OnClick = Module11Click
     end
+{DashboardMenuDfm}
     object AppModule21: TMenuItem
       Caption = 'App Module 2'
     end

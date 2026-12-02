@@ -31,7 +31,7 @@ This Framework was designed to compile your Delphi project on the Web, all proce
 ---
 
 ## 📦 Versions
-- **Beta:** D2Bridge Framework 2.5.92  
+- **Beta:** D2Bridge Framework 2.5.93  
 - **Stable:** D2Bridge Framework 2.5.78  
 - **License:** LGPL 2.1  
 
@@ -91,6 +91,9 @@ This Framework was designed to compile your Delphi project on the Web, all proce
 - ⚙️[Using D2Bridge Windows Service](./Beta/DOC/D2Bridge_Windows_Service.md)
 - 🚀[D2Bridge as a Service With NSSM EN](./Beta/DOC/D2Bridge_as_a_Service_With_NSSM_EN.md)
 - 🐧[Running D2Bridge on Linux](./Beta/DOC/D2Bridge_Linux_EN.md)
+- 📊[Native Dashboard API (StatCard + Charts)](./Beta/DOC/D2Bridge_Native_Dashboard_API.md)
+- 🔄[F5Reload (soft refresh)](./Beta/DOC/D2Bridge_F5Reload.md)
+- ⬅️[Browser Back](./Beta/DOC/D2Bridge_BrowserBack.md)
 
 - 📑 Manuales en PDF:
   - [D2Bridge Ecosystem](./Beta/DOC/D2Bridge%20Ecosystem.pdf)
@@ -138,7 +141,6 @@ Use the **Discord channel** for community support.
 ---
 
 ## 🗺️ Roadmap
-- Native Dashboard
 - Combobox search (auto‑complete)
 - DBGrid rendering with column/row events
 - Screen drawing (Paint)

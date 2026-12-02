@@ -15,6 +15,7 @@ type
     Label3: TLabel;
     MainMenu1: TMenuBar;
     Main: TMenuItem;
+{DashboardMenuItemField}
     MenuItem1: TMenuItem;
     MenuItem2: TMenuItem;
     MenuItem3: TMenuItem;
@@ -28,12 +29,14 @@ type
     MenuItem11: TMenuItem;
     procedure MenuItem1Click(Sender: TObject);
     procedure MainClick(Sender: TObject);
+{DashboardMenuClickDecl}
   private
     { Private declarations }
-  public
+  protected
    procedure ExportD2Bridge; override;
-   procedure InitControlsD2Bridge(const PrismControl: TPrismControl); override;
    procedure RenderD2Bridge(const PrismControl: TPrismControl; var HTMLControl: string); override;
+  public
+   procedure InitControlsD2Bridge(const PrismControl: TPrismControl); override;
   end;
 
 Function Form1: TForm1;
@@ -41,7 +44,7 @@ Function Form1: TForm1;
 implementation
 
 Uses
-   {ProjectName}WebApp;
+   {ProjectName}WebApp{DashboardUses};
 
 {$R *.fmx}
 
@@ -118,6 +121,7 @@ begin
  Form1.Show;
 end;
 
+{DashboardClickImpl}
 procedure TForm1.MenuItem1Click(Sender: TObject);
 begin
  Form1.Show;

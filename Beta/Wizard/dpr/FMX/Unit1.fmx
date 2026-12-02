@@ -45,6 +45,7 @@ object Form1: TForm1
       Text = 'Main'
       OnClick = MainClick
     end
+{DashboardMenuDfm}
     object MenuItem1: TMenuItem
       Text = 'App Modele 2'
     end
