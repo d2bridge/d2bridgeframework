@@ -797,7 +797,7 @@ begin
    except
    end;
   end else
-  if (vPrismRequest.WebMethod = wmtHEAD) and (AnsiPos('reconnect?token=', vPrismRequest.Path) > 0)  then
+  if (vPrismRequest.WebMethod = wmtHEAD) and (AnsiPos('reconnect', LowerCase(vPrismRequest.Path)) > 0) then
   begin
    if PrismBaseClass.Sessions.Exist(vPrismRequest.QueryParams.Values['prismsession'], vPrismRequest.QueryParams.Values['token']) then
    begin
@@ -1116,33 +1116,21 @@ begin
     end;
 
 
-    //Screen Size
-    if vPrismRequest.QueryParams.Values['viewportinfo'] <> '' then
+    // Screen size is optional — never abort the handshake if missing/unparsable
+    if (vPrismRequest.QueryParams.Values['viewportinfo'] <> '') and
+       Assigned(vPrismWSContext.PrismSession) then
     begin
      try
       vPrismWSContext.PrismSession.InfoConnection.Screen.ProcessScreenInfo(vPrismRequest.QueryParams.Values['viewportinfo']);
      except
      end;
-    end else
-    begin
-     vPrismRequest.Free;
-
-     try
-      if AContext.Connection <> nil then
-       if AContext.Connection.Connected then
-       begin
-        AContext.Connection.IOHandler.Close;
-        AContext.Connection.IOHandler.Free;
-        AContext.Connection.Disconnect;
-       end;
-     except
-     end;
     end;
-
 
     SecWebSocketKey := vPrismRequest.SecWebSocketKey;
 
     // Send handshake response
+    // MUST echo Sec-WebSocket-Protocol when client requested 'd2bridge'
+    // (prismws.html / prismserver.js). Without it Chrome aborts the WS.
     idHashSHA1:= TIdHashSHA1.Create;
     Hash := TIdEncoderMIME.EncodeBytes(idHashSHA1.HashString(SecWebSocketKey + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11'));
     idHashSHA1.Free;
@@ -1151,7 +1139,8 @@ begin
       c.Write('HTTP/1.1 101 Switching Protocols' + sLineBreak
         + 'Upgrade: websocket' + sLineBreak
         + 'Connection: Upgrade' + sLineBreak
-        + 'Sec-WebSocket-Accept: ' + Hash
+        + 'Sec-WebSocket-Accept: ' + Hash + sLineBreak
+        + 'Sec-WebSocket-Protocol: d2bridge'
         + sLineBreak + sLineBreak, IndyTextEncoding_UTF8);
     except
     end;

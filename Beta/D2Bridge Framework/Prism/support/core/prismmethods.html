@@ -1001,12 +1001,20 @@ function D2B_SoftReloadPage() {
       }
     };
 
-    // Marca Reloading no server antes do unload (igual ReloadPage server-side)
+    // Mark Reloading via HTTP first (reliable). GetFromEvent is best-effort only.
+    try { D2B_NotifySoftReloadBeacon(token, uuid, formUUID); } catch (eBeacon) { }
     try {
       if (typeof PrismServer === 'function') {
         var p = PrismServer().GetFromEvent(uuid, token, formUUID, formUUID, 'SoftReload', '&', false);
         if (p && typeof p.then === 'function') {
-          p.then(function () { doReload(); }).catch(function () { doReload(); });
+          var done = false;
+          var finish = function () {
+            if (done) return;
+            done = true;
+            doReload();
+          };
+          p.then(finish).catch(finish);
+          setTimeout(finish, 800); // never block reload if response WS hangs
           return;
         }
       }
@@ -1028,11 +1036,9 @@ function D2B_SoftReloadPage() {
 function D2B_InitF5Reload() {
   D2B_RememberSoftReloadCreds();
 
+  // Sem F5Reload: não armar SoftReload e NÃO mostrar "Sessão inativa".
+  // Esse aviso é só para falha de SoftReload/F5; Form.Show também usa ReloadPage.
   if (typeof d2bridgeF5Reload === 'undefined' || !d2bridgeF5Reload) {
-    if (typeof d2bridgeSessionInactive !== 'undefined' && d2bridgeSessionInactive && !window.__d2bSessionInactiveShown) {
-      window.__d2bSessionInactiveShown = true;
-      setTimeout(function () { D2B_ShowSessionInactive(null); }, 250);
-    }
     return;
   }
 
@@ -1083,8 +1089,6 @@ function D2B_InitF5Reload() {
 }
 
 if (typeof d2bridgeF5Reload !== 'undefined' && d2bridgeF5Reload) {
-  D2B_InitF5Reload();
-} else if (typeof d2bridgeSessionInactive !== 'undefined' && d2bridgeSessionInactive) {
   D2B_InitF5Reload();
 }
 
