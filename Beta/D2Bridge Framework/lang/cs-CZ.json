@@ -76,7 +76,8 @@
         "Text": "Připojení se serverem bylo ztraceno a bude automaticky obnoveno po připojení k serveru"
     },
     "Messages": {
-        "SessionIdleTimeOut": "Vaše relace bude brzy ukončena kvůli nečinnosti"
+        "SessionIdleTimeOut": "Vaše relace bude brzy ukončena kvůli nečinnosti",
+        "SessionInactive": "Neaktivní relace. Budete přesměrováni na přihlašovací obrazovku."
     },
     "Error429": {
         "Title": "Příliš mnoho připojení",

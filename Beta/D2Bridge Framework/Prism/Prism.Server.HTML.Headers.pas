@@ -404,6 +404,24 @@ begin
   Result:= StringReplace(Result, '{{browserbackstayonhome}}', 'true', [rfIgnoreCase])
  else
   Result:= StringReplace(Result, '{{browserbackstayonhome}}', 'false', [rfIgnoreCase]);
+
+ if PrismBaseClass.Options.F5Reload then
+  Result:= StringReplace(Result, '{{f5reload}}', 'true', [rfIgnoreCase])
+ else
+  Result:= StringReplace(Result, '{{f5reload}}', 'false', [rfIgnoreCase]);
+
+ if (Session as TPrismSession).NotifySessionInactive then
+  Result:= StringReplace(Result, '{{sessioninactive}}', 'true', [rfIgnoreCase])
+ else
+  Result:= StringReplace(Result, '{{sessioninactive}}', 'false', [rfIgnoreCase]);
+
+ Result:= StringReplace(Result, '{{sessioninactivemsg}}',
+  '"' + StringReplace(StringReplace(StringReplace(
+        Session.LangNav.Messages.SessionInactive,
+        '\', '\\', [rfReplaceAll]),
+        '"', '\"', [rfReplaceAll]),
+        #13#10, '\n', [rfReplaceAll]) + '"',
+  [rfIgnoreCase]);
 end;
 
 

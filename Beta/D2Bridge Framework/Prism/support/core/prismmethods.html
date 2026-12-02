@@ -868,5 +868,93 @@ function D2B_InitBrowserBack(uuid, token, formUUID, depth) {
   }
 }
 
+function D2B_SessionInactiveMessage() {
+  if (typeof d2bridgeSessionInactiveMsg !== 'undefined' && d2bridgeSessionInactiveMsg)
+    return d2bridgeSessionInactiveMsg;
+  return 'Inactive session';
+}
+
+function D2B_ShowSessionInactive(thenFn) {
+  var msg = D2B_SessionInactiveMessage();
+  var done = function () {
+    if (typeof thenFn === 'function') thenFn();
+  };
+  try {
+    if (typeof Swal !== 'undefined' && typeof Swal.fire === 'function') {
+      Swal.fire({ icon: 'warning', title: msg, confirmButtonText: 'OK' }).then(done);
+      return;
+    }
+  } catch (e) { }
+  try { alert(msg); } catch (e2) { }
+  done();
+}
+
+function D2B_SoftReloadPage() {
+  try {
+    if (window.location.href.indexOf('#') > -1) {
+      history.replaceState({}, document.title, window.location.pathname);
+    }
+  } catch (e) { }
+
+  var token = (typeof connectionInfo !== 'undefined' && connectionInfo && connectionInfo.token) ? connectionInfo.token : '';
+  var uuid = (typeof connectionInfo !== 'undefined' && connectionInfo && connectionInfo.prismsession) ? connectionInfo.prismsession : '';
+  var currentPath = window.location.pathname;
+
+  if (token && uuid) {
+    try {
+      document.cookie = 'D2Bridge_Token=' + token + '; Max-Age=10; SameSite=Lax; path=' + currentPath;
+      document.cookie = 'D2Bridge_PrismSession=' + uuid + '; Max-Age=10; SameSite=Lax; path=' + currentPath;
+      document.cookie = 'D2Bridge_ReloadPage=true; Max-Age=10; SameSite=Lax; path=' + currentPath;
+      if (connectionInfo.d2dockerinstance) {
+        document.cookie = 'D2DockerInstance=' + connectionInfo.d2dockerinstance + '; Max-Age=10; SameSite=Lax; path=' + currentPath;
+      }
+      if (typeof isReloadPage !== 'undefined') isReloadPage = true;
+      location.reload(true);
+      return;
+    } catch (err) { }
+  }
+
+  D2B_ShowSessionInactive(function () {
+    try {
+      document.cookie = 'D2Bridge_Token=; Max-Age=0; path=' + currentPath;
+      document.cookie = 'D2Bridge_PrismSession=; Max-Age=0; path=' + currentPath;
+      document.cookie = 'D2Bridge_ReloadPage=; Max-Age=0; path=' + currentPath;
+    } catch (e) { }
+    location.reload(true);
+  });
+}
+
+function D2B_InitF5Reload() {
+  if (typeof d2bridgeF5Reload === 'undefined' || !d2bridgeF5Reload) {
+    if (typeof d2bridgeSessionInactive !== 'undefined' && d2bridgeSessionInactive && !window.__d2bSessionInactiveShown) {
+      window.__d2bSessionInactiveShown = true;
+      setTimeout(function () { D2B_ShowSessionInactive(null); }, 250);
+    }
+    return;
+  }
+
+  if (!window.__d2bF5Bound) {
+    window.__d2bF5Bound = true;
+    window.addEventListener('keydown', function (e) {
+      var key = e.key || '';
+      var isF5 = (key === 'F5') || (e.keyCode === 116);
+      var isReloadCombo = (e.ctrlKey || e.metaKey) && ((key === 'r') || (key === 'R') || (e.keyCode === 82));
+      if (!isF5 && !isReloadCombo) return;
+      e.preventDefault();
+      if (typeof e.stopPropagation === 'function') e.stopPropagation();
+      D2B_SoftReloadPage();
+    }, true);
+  }
+
+  if (typeof d2bridgeSessionInactive !== 'undefined' && d2bridgeSessionInactive && !window.__d2bSessionInactiveShown) {
+    window.__d2bSessionInactiveShown = true;
+    setTimeout(function () { D2B_ShowSessionInactive(null); }, 250);
+  }
+}
+
+if (typeof d2bridgeF5Reload !== 'undefined' && d2bridgeF5Reload) {
+  D2B_InitF5Reload();
+}
+
 
 </script>

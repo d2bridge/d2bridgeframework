@@ -76,7 +76,8 @@
         "Text": "A conexão com o servidor foi perdida e voltará automaticamente assim que você ficar online com o servidor novamente"
     },
     "Messages": {
-        "SessionIdleTimeOut": "Sua sessão em breve será finalizada por ociosidade"
+        "SessionIdleTimeOut": "Sua sessão em breve será finalizada por ociosidade",
+        "SessionInactive": "Sessão inativa. Você será redirecionado para a tela de login."
     },
     "Error429": {
         "Title": "Muitas Conexões",

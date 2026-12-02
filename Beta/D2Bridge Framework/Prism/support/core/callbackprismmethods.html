@@ -13,6 +13,10 @@
             D2B_InitBrowserBack("{{UUID}}", "{{Token}}", "{{FormUUID}}", "{{browserbackdepth}}");
          }
 
+         if (typeof D2B_InitF5Reload === 'function') {
+            D2B_InitF5Reload();
+         }
+
          UnLockThreadClient();
       } else {
 

@@ -2170,6 +2170,8 @@ type
    procedure SetBrowserBack(const Value: Boolean);
    function GetBrowserBackStayOnHome: Boolean;
    procedure SetBrowserBackStayOnHome(const Value: Boolean);
+   function GetF5Reload: Boolean;
+   procedure SetF5Reload(const Value: Boolean);
 
    function Security: IPrismOptionSecurity;
 
@@ -2215,6 +2217,7 @@ type
    property UseMainThread: Boolean read GetUseMainThread write SetUseMainThread;
    property BrowserBack: Boolean read GetBrowserBack write SetBrowserBack;
    property BrowserBackStayOnHome: Boolean read GetBrowserBackStayOnHome write SetBrowserBackStayOnHome;
+   property F5Reload: Boolean read GetF5Reload write SetF5Reload;
  end;
 
 

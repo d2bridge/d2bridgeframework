@@ -76,7 +76,8 @@
         "Text": "与服务器的连接已丢失，一旦再次与服务器在线，它将自动恢复"
     },
     "Messages": {
-        "SessionIdleTimeOut": "由于长时间未操作，您的会话即将结束"
+        "SessionIdleTimeOut": "由于长时间未操作，您的会话即将结束",
+        "SessionInactive": "会话已失效。您将被重定向到登录页面。"
     },
     "Error429": {
         "Title": "连接过多",

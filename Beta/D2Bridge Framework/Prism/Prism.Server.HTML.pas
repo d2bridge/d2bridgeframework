@@ -551,6 +551,10 @@ begin
 //     end
 //    );
 
+    // ReloadPage com cookies, mas sessão inexistente/inválida → login + aviso
+    if APrismRequest.ReloadPage then
+     vPrismSession.NotifySessionInactive:= true;
+
     PrismBaseClass.Sessions.Add(vPrismSession);
     vPrismSession.URI.Raw:= APrismRequest.FullURL;
     vPrismSession.URI.URL:= APrismRequest.URL;
