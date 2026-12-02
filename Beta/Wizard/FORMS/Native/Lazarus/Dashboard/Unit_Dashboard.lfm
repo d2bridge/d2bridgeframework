@@ -1,0 +1,14 @@
+object Form_Dashboard: TForm_Dashboard
+  Left = 0
+  Height = 240
+  Top = 0
+  Width = 480
+  Caption = 'Dashboard'
+  ClientHeight = 240
+  ClientWidth = 480
+  Color = clBtnFace
+  Font.Color = clWindowText
+  Font.Height = -11
+  Font.Name = 'Tahoma'
+  LCLVersion = '3.6'
+end

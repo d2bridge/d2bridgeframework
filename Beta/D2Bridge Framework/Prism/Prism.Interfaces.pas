@@ -103,6 +103,8 @@ type
   IPrismLink = interface;
   IPrismQRCode = interface;
   IPrismMap = interface;
+  IPrismStatCard = interface;
+  IPrismDashboardChart = interface;
   IPrismCarousel = interface;
   IPrismTabs = interface;
   IPrismCarouselItem = interface;
@@ -312,6 +314,8 @@ type
    function AsBadge: IPrismBadge;
    function AsChart: IPrismChartBase;
    function AsMap: IPrismMap;
+   function AsStatCard: IPrismStatCard;
+   function AsDashboardChart: IPrismDashboardChart;
 
    //**IS** PrismControls
    function IsButton: Boolean;
@@ -357,6 +361,8 @@ type
    function IsBadge: boolean;
    function IsChart: boolean;
    function IsMap: boolean;
+   function IsStatCard: boolean;
+   function IsDashboardChart: boolean;
 
    function NeedCheckValidation: Boolean;
    function Lang: TD2BridgeTerm;
@@ -609,6 +615,75 @@ type
  end;
 
 
+ IPrismStatCard = interface(IPrismControl)
+  ['{E1B4C9D2-3A58-4F6E-8C17-9D2A5B6E0F34}']
+   function GetTitle: string;
+   procedure SetTitle(const Value: string);
+   function GetValue: string;
+   procedure SetValue(const Value: string);
+   function GetTrend: string;
+   procedure SetTrend(const Value: string);
+   function GetSubTitle: string;
+   procedure SetSubTitle(const Value: string);
+   function GetIconClass: string;
+   procedure SetIconClass(const Value: string);
+   function GetColSize: string;
+   procedure SetColSize(const Value: string);
+   function GetAccentColor: string;
+   procedure SetAccentColor(const Value: string);
+   function GetBackgroundColor: string;
+   procedure SetBackgroundColor(const Value: string);
+
+   property Title: string read GetTitle write SetTitle;
+   property Value: string read GetValue write SetValue;
+   property Trend: string read GetTrend write SetTrend;
+   property SubTitle: string read GetSubTitle write SetSubTitle;
+   property IconClass: string read GetIconClass write SetIconClass;
+   property ColSize: string read GetColSize write SetColSize;
+   property AccentColor: string read GetAccentColor write SetAccentColor;
+   property BackgroundColor: string read GetBackgroundColor write SetBackgroundColor;
+ end;
+
+ IPrismDashboardChart = interface(IPrismControl)
+  ['{7C2E9A41-5B8D-4F1A-9E63-0D4A8C2B7F15}']
+   function GetChartType: TPrismDashboardChartType;
+   procedure SetChartType(const Value: TPrismDashboardChartType);
+   function GetChartTitle: string;
+   procedure SetChartTitle(const Value: string);
+   function GetDonut: Boolean;
+   procedure SetDonut(const Value: Boolean);
+   function GetHorizontal: Boolean;
+   procedure SetHorizontal(const Value: Boolean);
+   function GetHeight: Integer;
+   procedure SetHeight(const Value: Integer);
+   function GetGaugeValue: Double;
+   procedure SetGaugeValue(const Value: Double);
+   function GetGaugeMin: Double;
+   procedure SetGaugeMin(const Value: Double);
+   function GetGaugeMax: Double;
+   procedure SetGaugeMax(const Value: Double);
+   procedure SetCategories(const ACategories: TArray<string>);
+   procedure ClearSeries;
+   procedure AddSeries(const AName: string; const AValues: TArray<Double>;
+     AKind: TPrismDashboardChartSeriesKind = DashboardChartSeriesBar);
+   procedure ClearSlices;
+   procedure AddSlice(const ALabel: string; AValue: Double; const AColor: string = '');
+   procedure ClearPoints;
+   procedure AddPoint(AX, AY: Double; const ASeriesName: string = '');
+   procedure ClearHeatmap;
+   procedure SetHeatmapCategories(const AXCategories, AYCategories: TArray<string>);
+   procedure AddHeatmapValue(AXIndex, AYIndex: Integer; AValue: Double);
+   procedure Rebuild;
+
+   property ChartType: TPrismDashboardChartType read GetChartType write SetChartType;
+   property ChartTitle: string read GetChartTitle write SetChartTitle;
+   property Donut: Boolean read GetDonut write SetDonut;
+   property Horizontal: Boolean read GetHorizontal write SetHorizontal;
+   property Height: Integer read GetHeight write SetHeight;
+   property GaugeValue: Double read GetGaugeValue write SetGaugeValue;
+   property GaugeMin: Double read GetGaugeMin write SetGaugeMin;
+   property GaugeMax: Double read GetGaugeMax write SetGaugeMax;
+ end;
 
  IPrismEditor = interface(IPrismControl)
   ['{4936D82A-6B88-45CE-AE26-E32B1102E715}']

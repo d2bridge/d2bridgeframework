@@ -1,4 +1,4 @@
-program Cards;
+{$IFDEF D2DOCKER}library{$ELSE}program{$ENDIF} Cards;
 
 //{$APPTYPE CONSOLE}
 

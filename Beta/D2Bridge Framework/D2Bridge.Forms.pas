@@ -409,7 +409,6 @@ type
   protected
    Procedure ExportD2Bridge; overload; virtual;
    Procedure ExportD2Bridge(D2Bridge: TD2Bridge); overload; virtual;
-   procedure InitControlsD2Bridge(const PrismControl: TPrismControl); virtual;
    procedure BeginRenderD2Bridge(const PrismControl: TPrismControl); virtual;
    procedure RenderD2Bridge(const PrismControl: TPrismControl; var HTMLControl: string); virtual;
    procedure TagHTML(const TagString: string; var ReplaceTag: string); virtual;
@@ -455,6 +454,7 @@ type
    procedure BeforeDestruction; override;
 {$ENDIF}
   public
+   procedure InitControlsD2Bridge(const PrismControl: TPrismControl); virtual;
    Function D2BridgeFormComponentHelperItems: TD2BridgeFormComponentHelperItems;
    constructor Create(AOwner: TComponent); overload; override;
    constructor Create(AOwner: TD2BridgeForm); reintroduce; overload;

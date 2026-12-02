@@ -34,7 +34,7 @@ Function Form_Login: TForm_Login;
 implementation
 
 Uses
-   {ProjectName}WebApp, Unit1;
+   {ProjectName}WebApp, {HomeFormUnit};
 
 Function Form_Login: TForm_Login;
 begin
@@ -52,9 +52,9 @@ begin
  //***EXAMPLE***
  if (Edit_UserName.Text = 'admin') and (Edit_Password.Text = 'admin') then
  begin
-  if Form1 = nil then
-   TForm1.CreateInstance;
-  Form1.Show;
+  if {HomeFormAccessor} = nil then
+   {HomeFormClass}.CreateInstance;
+  {HomeFormAccessor}.Show;
  end else
  begin
   if IsD2BridgeContext then

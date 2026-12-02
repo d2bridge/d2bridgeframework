@@ -16,6 +16,7 @@ type
   private
    procedure ProcessHTML(Sender: TObject; var AHTMLText: string);
    procedure ProcessTagHTML(const TagString: string; var ReplaceTag: string);
+   procedure DoInitPrismControl(const PrismControl: TPrismControl); override;
    //function OpenMenuItem(EventParams: TStrings): String;
   public
    constructor Create(AOwner: TComponent; D2BridgePrismFramework: TObject); override;
@@ -26,7 +27,7 @@ type
 implementation
 
 Uses
- {ProjectName}WebApp;
+ {ProjectName}WebApp{FormTemplateUses};
 
 
 { TD2BridgeFormTemplate }
@@ -55,6 +56,8 @@ begin
     MyForm.Show;
    end);
   }
+
+ {FormTemplateMenuExport}
 end;
 
 procedure TD2BridgeFormTemplate.ProcessHTML(Sender: TObject;
@@ -73,6 +76,13 @@ begin
   ReplaceTag := 'Name of User';
  end;
 
+end;
+
+procedure TD2BridgeFormTemplate.DoInitPrismControl(
+ const PrismControl: TPrismControl);
+begin
+ inherited;
+ {FormTemplateInitBody}
 end;
 
 end.

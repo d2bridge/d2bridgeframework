@@ -197,6 +197,7 @@
 				<ResourceBaseClass Value="Form"/>
 				<UnitName Value="Unit1"/>
 			</Unit>
+{ExtraFormUnits}
 			<Unit>
 				<Filename Value="{ProjectName}_Session.pas"/>
 				<IsPartOfProject Value="True"/>

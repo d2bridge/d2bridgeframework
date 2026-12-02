@@ -178,6 +178,8 @@ type
    function AsBadge: IPrismBadge;
    function AsChart: IPrismChartBase;
    function AsMap: IPrismMap;
+   function AsStatCard: IPrismStatCard;
+   function AsDashboardChart: IPrismDashboardChart;
 
    //**IS** PrismControls
    function IsButton: Boolean; virtual;
@@ -223,6 +225,8 @@ type
    function IsBadge: boolean; virtual;
    function IsChart: boolean; virtual;
    function IsMap: boolean; virtual;
+   function IsStatCard: boolean; virtual;
+   function IsDashboardChart: boolean; virtual;
 
 
    function NeedCheckValidation: Boolean; virtual;
@@ -349,6 +353,16 @@ end;
 function TPrismControl.AsMap: IPrismMap;
 begin
  result:= self as IPrismMap;
+end;
+
+function TPrismControl.AsStatCard: IPrismStatCard;
+begin
+ result:= self as IPrismStatCard;
+end;
+
+function TPrismControl.AsDashboardChart: IPrismDashboardChart;
+begin
+ result:= self as IPrismDashboardChart;
 end;
 
 function TPrismControl.AsCheckBox: IPrismCheckBox;
@@ -867,6 +881,16 @@ begin
 end;
 
 function TPrismControl.IsMap: boolean;
+begin
+ result:= false;
+end;
+
+function TPrismControl.IsStatCard: boolean;
+begin
+ result:= false;
+end;
+
+function TPrismControl.IsDashboardChart: boolean;
 begin
  result:= false;
 end;

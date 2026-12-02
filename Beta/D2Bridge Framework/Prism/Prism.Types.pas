@@ -256,6 +256,29 @@ type
     ChartToolTipTriggerNone
   );
 
+type
+ TPrismDashboardChartType =
+  (
+    DashboardChartBar = 0,
+    DashboardChartStackedBar,
+    DashboardChartPie,
+    DashboardChartLine,
+    DashboardChartArea,
+    DashboardChartCombo,
+    DashboardChartGauge,
+    DashboardChartRadar,
+    DashboardChartScatter,
+    DashboardChartFunnel,
+    DashboardChartHeatmap
+  );
+
+type
+ TPrismDashboardChartSeriesKind =
+  (
+    DashboardChartSeriesBar = 0,
+    DashboardChartSeriesLine
+  );
+
 
 function EventJSName(PrismEventType: TPrismEventType): string;
 

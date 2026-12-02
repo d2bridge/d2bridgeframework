@@ -585,6 +585,10 @@ begin
 
  FEnableCreateProject:= false;
 
+ { Dashboard form generation is available for Delphi and Lazarus. }
+ CheckBox_FormDashboard.Caption := 'Dashboard';
+ CheckBox_FormDashboard.Enabled := True;
+
  ComboBox_Platform.Clear;
 {$IFDEF FPC}
  ComboBox_Platform.Items.text:= 'LCL for WEB';
@@ -621,6 +625,10 @@ end;
 
 procedure TD2BridgeConfigNewProject.FormShow(Sender: TObject);
 begin
+ { Keep Dashboard available even if an older form resource is loaded. }
+ CheckBox_FormDashboard.Caption := 'Dashboard';
+ CheckBox_FormDashboard.Enabled := True;
+
  Check_Status_Components;
 
  ComboBox_PlatformChange(ComboBox_Platform);

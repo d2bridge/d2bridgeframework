@@ -56,6 +56,7 @@ type
   private
    FBaseClass: TObject;
    FD2BridgeItems: ID2BridgeAddItems;
+   function InternalDashboardChart(AType: TPrismDashboardChartType; const ATitle, AColSize, AItemID, ACSSClass, AHTMLExtras, AHTMLStyle: string; ADonut: Boolean = False): ID2BridgeItemHTMLDashboardChart;
   public
    //Generic
    procedure D2BridgeItem(AD2BridgeItem: TObject);
@@ -107,6 +108,20 @@ type
 {$ENDIF}
    function QRCode(AText: string = ''; AItemID: string = ''; ASize: integer = 128; AColorCode: string = 'black'; AColorBackgroud: string = 'white'; ACSSClass: String = ''; AHTMLExtras: String = ''; AHTMLStyle: String = ''): ID2BridgeItemHTMLQRCode; overload;
    function Map(AItemID: string = ''; ACSSClass: String = ''; AHTMLExtras: String = ''; AHTMLStyle: String = ''): ID2BridgeItemHTMLMap;
+   function Dashboard(AItemID: string = ''; AColSize: string = ''; ACSSClass: String = ''; AHTMLExtras: String = ''; AHTMLStyle: String = ''): ID2BridgeItemHTMLDashboard;
+   function StatCard(ATitle: string; AValue: string = ''; ATrend: string = ''; AIconClass: string = ''; AColSize: string = ''; AItemID: string = ''; ACSSClass: String = ''; AHTMLExtras: String = ''; AHTMLStyle: String = ''): ID2BridgeItemHTMLStatCard;
+   function ContentCard(AColSize: string = ''; AItemID: string = ''; ACSSClass: String = ''; AHTMLExtras: String = ''; AHTMLStyle: String = ''): ID2BridgeItemHTMLCard;
+   function ChartBar(ATitle: string = ''; AColSize: string = ''; AItemID: string = ''; ACSSClass: String = ''; AHTMLExtras: String = ''; AHTMLStyle: String = ''): ID2BridgeItemHTMLDashboardChart;
+   function ChartStackedBar(ATitle: string = ''; AColSize: string = ''; AItemID: string = ''; ACSSClass: String = ''; AHTMLExtras: String = ''; AHTMLStyle: String = ''): ID2BridgeItemHTMLDashboardChart;
+   function ChartPie(ATitle: string = ''; AColSize: string = ''; AItemID: string = ''; ADonut: Boolean = False; ACSSClass: String = ''; AHTMLExtras: String = ''; AHTMLStyle: String = ''): ID2BridgeItemHTMLDashboardChart;
+   function ChartLine(ATitle: string = ''; AColSize: string = ''; AItemID: string = ''; ACSSClass: String = ''; AHTMLExtras: String = ''; AHTMLStyle: String = ''): ID2BridgeItemHTMLDashboardChart;
+   function ChartArea(ATitle: string = ''; AColSize: string = ''; AItemID: string = ''; ACSSClass: String = ''; AHTMLExtras: String = ''; AHTMLStyle: String = ''): ID2BridgeItemHTMLDashboardChart;
+   function ChartCombo(ATitle: string = ''; AColSize: string = ''; AItemID: string = ''; ACSSClass: String = ''; AHTMLExtras: String = ''; AHTMLStyle: String = ''): ID2BridgeItemHTMLDashboardChart;
+   function ChartGauge(ATitle: string = ''; AColSize: string = ''; AItemID: string = ''; ACSSClass: String = ''; AHTMLExtras: String = ''; AHTMLStyle: String = ''): ID2BridgeItemHTMLDashboardChart;
+   function ChartRadar(ATitle: string = ''; AColSize: string = ''; AItemID: string = ''; ACSSClass: String = ''; AHTMLExtras: String = ''; AHTMLStyle: String = ''): ID2BridgeItemHTMLDashboardChart;
+   function ChartScatter(ATitle: string = ''; AColSize: string = ''; AItemID: string = ''; ACSSClass: String = ''; AHTMLExtras: String = ''; AHTMLStyle: String = ''): ID2BridgeItemHTMLDashboardChart;
+   function ChartFunnel(ATitle: string = ''; AColSize: string = ''; AItemID: string = ''; ACSSClass: String = ''; AHTMLExtras: String = ''; AHTMLStyle: String = ''): ID2BridgeItemHTMLDashboardChart;
+   function ChartHeatmap(ATitle: string = ''; AColSize: string = ''; AItemID: string = ''; ACSSClass: String = ''; AHTMLExtras: String = ''; AHTMLStyle: String = ''): ID2BridgeItemHTMLDashboardChart;
 {$IFNDEF FMX}
    function QRCode(ADataSource: TDataSource; ADataField: string; AItemID: string = ''; ASize: integer = 128; AColorCode: string = 'black'; AColorBackgroud: string = 'white'; ACSSClass: String = ''; AHTMLExtras: String = ''; AHTMLStyle: String = ''): ID2BridgeItemHTMLQRCode; overload;
 {$ENDIF}
@@ -195,6 +210,7 @@ uses
   D2Bridge.Item.HTML.MainMenu, D2Bridge.Item.HTML.SideMenu, D2Bridge.Item.HTML.Image, D2Bridge.Item.HTML.DBImage,
   D2Bridge.Item.HTML.Kanban, D2Bridge.Item.HTML.Editor.MarkDown, D2Bridge.Item.HTML.Editor.WYSIWYG,
   D2Bridge.Item.HTML.Camera, D2Bridge.Item.HTML.QRCodeReader, D2Bridge.Item.HTML.Map,
+  D2Bridge.Item.HTML.Dashboard, D2Bridge.Item.HTML.Chart,
   D2Bridge.Item.HTML.Badge.Text, D2Bridge.Item.HTML.Badge.Button;
 
 { TItemsAdd }
@@ -971,6 +987,123 @@ begin
  Result.HTMLStyle:= AHTMLStyle;
 
  FD2BridgeItems.Add(Result);
+end;
+
+function TItemAdd.Dashboard(AItemID, AColSize, ACSSClass, AHTMLExtras, AHTMLStyle: string): ID2BridgeItemHTMLDashboard;
+begin
+ Result:= TD2BridgeItemHTMLDashboard.Create(TD2BridgeClass(FBaseClass));
+
+ if AItemID = '' then
+  Result.ItemID:= TD2BridgeClass(FBaseClass).CreateItemID('Dashboard')
+ else
+  Result.ItemID:= AItemID;
+
+ Result.ColSize:= AColSize;
+ Result.CSSClasses:= ACSSClass;
+ Result.HTMLExtras:= AHTMLExtras;
+ Result.HTMLStyle:= AHTMLStyle;
+
+ FD2BridgeItems.Add(Result);
+end;
+
+function TItemAdd.StatCard(ATitle, AValue, ATrend, AIconClass, AColSize, AItemID, ACSSClass, AHTMLExtras, AHTMLStyle: string): ID2BridgeItemHTMLStatCard;
+begin
+ Result:= TD2BridgeItemHTMLStatCard.Create(TD2BridgeClass(FBaseClass));
+
+ if AItemID = '' then
+  Result.ItemID:= TD2BridgeClass(FBaseClass).CreateItemID('StatCard')
+ else
+  Result.ItemID:= AItemID;
+
+ Result.Title:= ATitle;
+ Result.Value:= AValue;
+ Result.Trend:= ATrend;
+ Result.IconClass:= AIconClass;
+ Result.ColSize:= AColSize;
+ Result.CSSClasses:= ACSSClass;
+ Result.HTMLExtras:= AHTMLExtras;
+ Result.HTMLStyle:= AHTMLStyle;
+
+ FD2BridgeItems.Add(Result);
+end;
+
+function TItemAdd.ContentCard(AColSize, AItemID, ACSSClass, AHTMLExtras, AHTMLStyle: String): ID2BridgeItemHTMLCard;
+begin
+ Result:= Card('', AColSize, '', AItemID, ACSSClass, AHTMLExtras, AHTMLStyle);
+end;
+
+function TItemAdd.InternalDashboardChart(AType: TPrismDashboardChartType; const ATitle, AColSize, AItemID, ACSSClass, AHTMLExtras, AHTMLStyle: string; ADonut: Boolean = False): ID2BridgeItemHTMLDashboardChart;
+begin
+ Result:= TD2BridgeItemHTMLDashboardChart.Create(TD2BridgeClass(FBaseClass), AType);
+
+ if AItemID = '' then
+  Result.ItemID:= TD2BridgeClass(FBaseClass).CreateItemID('Chart')
+ else
+  Result.ItemID:= AItemID;
+
+ Result.ChartTitle:= ATitle;
+ Result.ColSize:= AColSize;
+ Result.CSSClasses:= ACSSClass;
+ Result.HTMLExtras:= AHTMLExtras;
+ Result.HTMLStyle:= AHTMLStyle;
+ Result.PrismChart.Donut:= ADonut;
+
+ FD2BridgeItems.Add(Result);
+end;
+
+function TItemAdd.ChartBar(ATitle, AColSize, AItemID, ACSSClass, AHTMLExtras, AHTMLStyle: string): ID2BridgeItemHTMLDashboardChart;
+begin
+ Result:= InternalDashboardChart(DashboardChartBar, ATitle, AColSize, AItemID, ACSSClass, AHTMLExtras, AHTMLStyle);
+end;
+
+function TItemAdd.ChartStackedBar(ATitle, AColSize, AItemID, ACSSClass, AHTMLExtras, AHTMLStyle: string): ID2BridgeItemHTMLDashboardChart;
+begin
+ Result:= InternalDashboardChart(DashboardChartStackedBar, ATitle, AColSize, AItemID, ACSSClass, AHTMLExtras, AHTMLStyle);
+end;
+
+function TItemAdd.ChartPie(ATitle, AColSize, AItemID: string; ADonut: Boolean; ACSSClass, AHTMLExtras, AHTMLStyle: string): ID2BridgeItemHTMLDashboardChart;
+begin
+ Result:= InternalDashboardChart(DashboardChartPie, ATitle, AColSize, AItemID, ACSSClass, AHTMLExtras, AHTMLStyle, ADonut);
+end;
+
+function TItemAdd.ChartLine(ATitle, AColSize, AItemID, ACSSClass, AHTMLExtras, AHTMLStyle: string): ID2BridgeItemHTMLDashboardChart;
+begin
+ Result:= InternalDashboardChart(DashboardChartLine, ATitle, AColSize, AItemID, ACSSClass, AHTMLExtras, AHTMLStyle);
+end;
+
+function TItemAdd.ChartArea(ATitle, AColSize, AItemID, ACSSClass, AHTMLExtras, AHTMLStyle: string): ID2BridgeItemHTMLDashboardChart;
+begin
+ Result:= InternalDashboardChart(DashboardChartArea, ATitle, AColSize, AItemID, ACSSClass, AHTMLExtras, AHTMLStyle);
+end;
+
+function TItemAdd.ChartCombo(ATitle, AColSize, AItemID, ACSSClass, AHTMLExtras, AHTMLStyle: string): ID2BridgeItemHTMLDashboardChart;
+begin
+ Result:= InternalDashboardChart(DashboardChartCombo, ATitle, AColSize, AItemID, ACSSClass, AHTMLExtras, AHTMLStyle);
+end;
+
+function TItemAdd.ChartGauge(ATitle, AColSize, AItemID, ACSSClass, AHTMLExtras, AHTMLStyle: string): ID2BridgeItemHTMLDashboardChart;
+begin
+ Result:= InternalDashboardChart(DashboardChartGauge, ATitle, AColSize, AItemID, ACSSClass, AHTMLExtras, AHTMLStyle);
+end;
+
+function TItemAdd.ChartRadar(ATitle, AColSize, AItemID, ACSSClass, AHTMLExtras, AHTMLStyle: string): ID2BridgeItemHTMLDashboardChart;
+begin
+ Result:= InternalDashboardChart(DashboardChartRadar, ATitle, AColSize, AItemID, ACSSClass, AHTMLExtras, AHTMLStyle);
+end;
+
+function TItemAdd.ChartScatter(ATitle, AColSize, AItemID, ACSSClass, AHTMLExtras, AHTMLStyle: string): ID2BridgeItemHTMLDashboardChart;
+begin
+ Result:= InternalDashboardChart(DashboardChartScatter, ATitle, AColSize, AItemID, ACSSClass, AHTMLExtras, AHTMLStyle);
+end;
+
+function TItemAdd.ChartFunnel(ATitle, AColSize, AItemID, ACSSClass, AHTMLExtras, AHTMLStyle: string): ID2BridgeItemHTMLDashboardChart;
+begin
+ Result:= InternalDashboardChart(DashboardChartFunnel, ATitle, AColSize, AItemID, ACSSClass, AHTMLExtras, AHTMLStyle);
+end;
+
+function TItemAdd.ChartHeatmap(ATitle, AColSize, AItemID, ACSSClass, AHTMLExtras, AHTMLStyle: string): ID2BridgeItemHTMLDashboardChart;
+begin
+ Result:= InternalDashboardChart(DashboardChartHeatmap, ATitle, AColSize, AItemID, ACSSClass, AHTMLExtras, AHTMLStyle);
 end;
 
 function TItemAdd.QRCodeReader(AImage: TImage; AOnRead: TNotifyEventStr;

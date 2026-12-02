@@ -152,7 +152,10 @@ var
   sFileContent: string;
   sFile: TStringStream;
   sClassPrimaryForm, sUnitPrimaryForm: string;
+  sHomeFormUnit, sHomeFormClass, sHomeFormAccessor: string;
   sUnitLogin, sFormLogin: string;
+  sUnitDashboard, sFormDashboard: string;
+  sExtraFormUnits: string;
   sTypeServer: TTypeServer;
   sRESTAPIServerUnitAuthFile, sRESTAPIServerUnitPingFile: string;
   sRESTAPIServerUnitAuthClassFile, sRESTAPIServerUnitPingClassFile: string;
@@ -310,20 +313,30 @@ begin
 
      sClassPrimaryForm:= 'TForm1';
      sUnitPrimaryForm:= 'Unit1';
+     sHomeFormUnit:= 'Unit1';
+     sHomeFormClass:= 'TForm1';
+     sHomeFormAccessor:= 'Form1';
+     sExtraFormUnits:= '';
 
      sUNITs:= TStringList.Create;
 {$IFDEF FPC}
      sUnitLogin:= sPathWizard + PathDelim + 'FORMS' + PathDelim + 'Native' + PathDelim + 'Lazarus' + PathDelim + 'Login' + PathDelim + 'Unit_Login.pas';
      sFormLogin:= sPathWizard + PathDelim + 'FORMS' + PathDelim + 'Native' + PathDelim + 'Lazarus' + PathDelim + 'Login' + PathDelim + 'Unit_Login.lfm';
+     sUnitDashboard:= sPathWizard + PathDelim + 'FORMS' + PathDelim + 'Native' + PathDelim + 'Lazarus' + PathDelim + 'Dashboard' + PathDelim + 'Unit_Dashboard.pas';
+     sFormDashboard:= sPathWizard + PathDelim + 'FORMS' + PathDelim + 'Native' + PathDelim + 'Lazarus' + PathDelim + 'Dashboard' + PathDelim + 'Unit_Dashboard.lfm';
 {$ELSE}
      if (sTypeServer = tsWebFMX) or (sTypeServer = tsWebAndFMX) then
      begin
       sUnitLogin:= sPathWizard + '\FORMS\Native\FMX\Login\Unit_Login.pas';
       sFormLogin:= sPathWizard + '\FORMS\Native\FMX\Login\Unit_Login.fmx';
+      sUnitDashboard:= sPathWizard + '\FORMS\Native\FMX\Dashboard\Unit_Dashboard.pas';
+      sFormDashboard:= sPathWizard + '\FORMS\Native\FMX\Dashboard\Unit_Dashboard.fmx';
      end else
      begin
       sUnitLogin:= sPathWizard + '\FORMS\Native\Login\Unit_Login.pas';
       sFormLogin:= sPathWizard + '\FORMS\Native\Login\Unit_Login.dfm';
+      sUnitDashboard:= sPathWizard + '\FORMS\Native\Dashboard\Unit_Dashboard.pas';
+      sFormDashboard:= sPathWizard + '\FORMS\Native\Dashboard\Unit_Dashboard.dfm';
      end;
 {$ENDIF}
 
@@ -604,6 +617,34 @@ begin
 
        sFileContent:= StringReplace(sFileContent, '{ProjectName}', sProjectName, [rfIgnoreCase, rfReplaceAll]);
 
+       { Form1 keeps the menu; secondary forms (ex: Dashboard) inherit it via TemplateClassForm. }
+       if WizardForm.CheckBox_FormDashboard.Checked then
+       begin
+        sFileContent:= StringReplace(sFileContent, '{FormTemplateUses}', ', Unit1', [rfIgnoreCase, rfReplaceAll]);
+        if WizardForm.RadioButton_Menu_SideBar.Checked and (WizardForm.ComboBox_Template.Text = 'None') then
+         sFileContent:= StringReplace(sFileContent, '{FormTemplateMenuExport}',
+           ' if Form1 = nil then'+sLineBreak+
+           '  TForm1.CreateInstance;'+sLineBreak+
+           sLineBreak+
+           ' with D2Bridge.Items.Add do'+sLineBreak+
+           '  SideMenu(Form1.MainMenu1);', [rfIgnoreCase, rfReplaceAll])
+        else
+         sFileContent:= StringReplace(sFileContent, '{FormTemplateMenuExport}',
+           ' if Form1 = nil then'+sLineBreak+
+           '  TForm1.CreateInstance;'+sLineBreak+
+           sLineBreak+
+           ' with D2Bridge.Items.Add do'+sLineBreak+
+           '  VCLObj(Form1.MainMenu1);', [rfIgnoreCase, rfReplaceAll]);
+        sFileContent:= StringReplace(sFileContent, '{FormTemplateInitBody}',
+          ' Form1.InitControlsD2Bridge(PrismControl);', [rfIgnoreCase, rfReplaceAll]);
+       end
+       else
+       begin
+        sFileContent:= StringReplace(sFileContent, '{FormTemplateUses}', '', [rfIgnoreCase, rfReplaceAll]);
+        sFileContent:= StringReplace(sFileContent, '{FormTemplateMenuExport}', '', [rfIgnoreCase, rfReplaceAll]);
+        sFileContent:= StringReplace(sFileContent, '{FormTemplateInitBody}', '', [rfIgnoreCase, rfReplaceAll]);
+       end;
+
        sFile.Clear;
        sFile.WriteString(sFileContent);
        sFile.SaveToFile(sDestinationPathWeb + PathDelim + 'D2BridgeFormTemplate.pas');
@@ -612,6 +653,41 @@ begin
      {$ENDREGION}
 
 
+
+     {$REGION 'Dashboard'}
+      { Form1 remains PrimaryForm / Home after login.
+        Dashboard is opened from Form1 menu and inherits the menu via TemplateClassForm. }
+      if WizardForm.CheckBox_FormDashboard.Checked then
+      begin
+       {$IFDEF FPC}
+         CopyFolderFiles(sUnitDashboard, sDestinationPathWeb);
+         CopyFolderFiles(sFormDashboard, sDestinationPathWeb);
+       {$ELSE}
+         CopyFolderFiles(PWideChar(sUnitDashboard), sDestinationPathWeb);
+         CopyFolderFiles(PWideChar(sFormDashboard), sDestinationPathWeb);
+       {$ENDIF}
+
+       sUNITs.Add('Unit_Dashboard in ''Unit_Dashboard.pas'' {Form_Dashboard},');
+       sExtraFormUnits := sExtraFormUnits +
+         '			<Unit>' + sLineBreak +
+         '				<Filename Value="Unit_Dashboard.pas"/>' + sLineBreak +
+         '				<IsPartOfProject Value="True"/>' + sLineBreak +
+         '				<ComponentName Value="Form_Dashboard"/>' + sLineBreak +
+         '				<HasResources Value="True"/>' + sLineBreak +
+         '				<ResourceBaseClass Value="Form"/>' + sLineBreak +
+         '				<UnitName Value="Unit_Dashboard"/>' + sLineBreak +
+         '			</Unit>' + sLineBreak;
+
+       sFile:= TStringStream.Create('', TEncoding.UTF8);
+       sFile.LoadFromFile(GetRealFilePath(sDestinationPathWeb + PathDelim + ExtractFileName(sUnitDashboard)));
+       sFileContent:= sFile.DataString;
+       sFileContent := StringReplace(sFileContent, '{ProjectName}', sProjectName, [rfIgnoreCase, rfReplaceAll]);
+       sFile.Clear;
+       sFile.WriteString(sFileContent);
+       sFile.SaveToFile(GetRealFilePath(sDestinationPathWeb + PathDelim + ExtractFileName(sUnitDashboard)));
+       sFile.Free;
+      end;
+     {$ENDREGION}
 
      {$REGION 'Login'}
       if WizardForm.CheckBox_Form_Login.Checked then
@@ -630,6 +706,15 @@ begin
 
        //Unit Login
        sUNITs.Add('Unit_Login in ''Unit_Login.pas'' {Form_Login},');
+       sExtraFormUnits := sExtraFormUnits +
+         '			<Unit>' + sLineBreak +
+         '				<Filename Value="Unit_Login.pas"/>' + sLineBreak +
+         '				<IsPartOfProject Value="True"/>' + sLineBreak +
+         '				<ComponentName Value="Form_Login"/>' + sLineBreak +
+         '				<HasResources Value="True"/>' + sLineBreak +
+         '				<ResourceBaseClass Value="Form"/>' + sLineBreak +
+         '				<UnitName Value="Unit_Login"/>' + sLineBreak +
+         '			</Unit>' + sLineBreak;
 
        sFile:= TStringStream.Create('', TEncoding.UTF8);
        sFile.LoadFromFile(GetRealFilePath(sDestinationPathWeb + PathDelim + ExtractFileName(sUnitLogin)));
@@ -637,6 +722,9 @@ begin
 
        //----- Template HTML Files
        sFileContent := StringReplace(sFileContent, '{ProjectName}', sProjectName, [rfIgnoreCase, rfReplaceAll]);
+       sFileContent := StringReplace(sFileContent, '{HomeFormUnit}', sHomeFormUnit, [rfIgnoreCase, rfReplaceAll]);
+       sFileContent := StringReplace(sFileContent, '{HomeFormClass}', sHomeFormClass, [rfIgnoreCase, rfReplaceAll]);
+       sFileContent := StringReplace(sFileContent, '{HomeFormAccessor}', sHomeFormAccessor, [rfIgnoreCase, rfReplaceAll]);
 
        sFile.Clear;
        sFile.WriteString(sFileContent);
@@ -743,6 +831,7 @@ begin
       sFileContent:= StringReplace(sFileContent, '{D2BridgeDirectives}', sD2BridgeDirectives.Text, [rfIgnoreCase, rfReplaceAll]);
       sFileContent:= StringReplace(sFileContent, '{D2BridgePath}', IncludeTrailingPathDelimiter(WizardForm.Edit_Path_D2Bridge.Text), [rfIgnoreCase, rfReplaceAll]);
       sFileContent:= StringReplace(sFileContent, '{PathDelim}', PathDelim, [rfIgnoreCase, rfReplaceAll]);
+      sFileContent:= StringReplace(sFileContent, '{ExtraFormUnits}', sExtraFormUnits, [rfIgnoreCase, rfReplaceAll]);
 
       {$IFDEF MSWINDOWS}
         sFileContent:= StringReplace(sFileContent, '{FixD2BridgeLazBuild}', 'FixD2BridgeLazBuild.bat', [rfIgnoreCase, rfReplaceAll]);
@@ -1049,10 +1138,89 @@ begin
       else
        sFileContent := StringReplace(sFileContent, '{MENU}', 'VCLObj(MainMenu1);', [rfIgnoreCase, rfReplaceAll]);
 
+      if WizardForm.CheckBox_FormDashboard.Checked then
+      begin
+       sFileContent := StringReplace(sFileContent, '{DashboardMenuItemField}',
+         '    Dashboard1: TMenuItem;', [rfIgnoreCase, rfReplaceAll]);
+       sFileContent := StringReplace(sFileContent, '{DashboardMenuClickDecl}',
+         '    procedure Dashboard1Click(Sender: TObject);', [rfIgnoreCase, rfReplaceAll]);
+       sFileContent := StringReplace(sFileContent, '{DashboardUses}',
+         ', Unit_Dashboard', [rfIgnoreCase, rfReplaceAll]);
+       sFileContent := StringReplace(sFileContent, '{DashboardClickImpl}',
+         'procedure TForm1.Dashboard1Click(Sender: TObject);'+sLineBreak+
+         'begin'+sLineBreak+
+         ' if Form_Dashboard = nil then'+sLineBreak+
+         '  TForm_Dashboard.CreateInstance;'+sLineBreak+
+         ' Form_Dashboard.Show;'+sLineBreak+
+         'end;'+sLineBreak, [rfIgnoreCase, rfReplaceAll]);
+      end
+      else
+      begin
+       sFileContent := StringReplace(sFileContent, '{DashboardMenuItemField}', '', [rfIgnoreCase, rfReplaceAll]);
+       sFileContent := StringReplace(sFileContent, '{DashboardMenuClickDecl}', '', [rfIgnoreCase, rfReplaceAll]);
+       sFileContent := StringReplace(sFileContent, '{DashboardUses}', '', [rfIgnoreCase, rfReplaceAll]);
+       sFileContent := StringReplace(sFileContent, '{DashboardClickImpl}', '', [rfIgnoreCase, rfReplaceAll]);
+      end;
+
       sFile.Clear;
       sFile.WriteString(sFileContent);
       sFile.SaveToFile(GetRealFilePath(sDestinationPathWeb + PathDelim + 'Unit1'+'.pas'));
       sFile.Free;
+
+      {$IFDEF FPC}
+      sFile:= TStringStream.Create('', TEncoding.UTF8);
+      sFile.LoadFromFile(GetRealFilePath(sDestinationPathWeb + PathDelim + 'Unit1.lfm'));
+      sFileContent:= sFile.DataString;
+      if WizardForm.CheckBox_FormDashboard.Checked then
+       sFileContent := StringReplace(sFileContent, '{DashboardMenuDfm}',
+         '    object Dashboard1: TMenuItem'+sLineBreak+
+         '      Caption = ''Dashboard'''+sLineBreak+
+         '      OnClick = Dashboard1Click'+sLineBreak+
+         '    end', [rfIgnoreCase, rfReplaceAll])
+      else
+       sFileContent := StringReplace(sFileContent, '{DashboardMenuDfm}', '', [rfIgnoreCase, rfReplaceAll]);
+      sFile.Clear;
+      sFile.WriteString(sFileContent);
+      sFile.SaveToFile(GetRealFilePath(sDestinationPathWeb + PathDelim + 'Unit1.lfm'));
+      sFile.Free;
+      {$ELSE}
+      if sTypeServer in [tsWebFMX, tsWebAndFMX] then
+      begin
+       sFile:= TStringStream.Create('', TEncoding.UTF8);
+       sFile.LoadFromFile(GetRealFilePath(sDestinationPathWeb + PathDelim + 'Unit1.fmx'));
+       sFileContent:= sFile.DataString;
+       if WizardForm.CheckBox_FormDashboard.Checked then
+        sFileContent := StringReplace(sFileContent, '{DashboardMenuDfm}',
+          '    object Dashboard1: TMenuItem'+sLineBreak+
+          '      Text = ''Dashboard'''+sLineBreak+
+          '      OnClick = Dashboard1Click'+sLineBreak+
+          '    end', [rfIgnoreCase, rfReplaceAll])
+       else
+        sFileContent := StringReplace(sFileContent, '{DashboardMenuDfm}', '', [rfIgnoreCase, rfReplaceAll]);
+       sFile.Clear;
+       sFile.WriteString(sFileContent);
+       sFile.SaveToFile(GetRealFilePath(sDestinationPathWeb + PathDelim + 'Unit1.fmx'));
+       sFile.Free;
+      end
+      else
+      begin
+       sFile:= TStringStream.Create('', TEncoding.UTF8);
+       sFile.LoadFromFile(GetRealFilePath(sDestinationPathWeb + PathDelim + 'Unit1.dfm'));
+       sFileContent:= sFile.DataString;
+       if WizardForm.CheckBox_FormDashboard.Checked then
+        sFileContent := StringReplace(sFileContent, '{DashboardMenuDfm}',
+          '    object Dashboard1: TMenuItem'+sLineBreak+
+          '      Caption = ''Dashboard'''+sLineBreak+
+          '      OnClick = Dashboard1Click'+sLineBreak+
+          '    end', [rfIgnoreCase, rfReplaceAll])
+       else
+        sFileContent := StringReplace(sFileContent, '{DashboardMenuDfm}', '', [rfIgnoreCase, rfReplaceAll]);
+       sFile.Clear;
+       sFile.WriteString(sFileContent);
+       sFile.SaveToFile(GetRealFilePath(sDestinationPathWeb + PathDelim + 'Unit1.dfm'));
+       sFile.Free;
+      end;
+      {$ENDIF}
      {$ENDREGION}
 
 

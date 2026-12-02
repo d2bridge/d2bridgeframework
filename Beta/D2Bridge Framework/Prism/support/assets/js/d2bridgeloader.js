@@ -1,22 +1,25 @@
+var _d2bLockGen = 0;
+
 function LockThreadClient()
 {
+    const myGen = ++_d2bLockGen;
     requestAnimationFrame(() => {
-     if (d2bridgeloader) {
+     if (d2bridgeloader && myGen === _d2bLockGen) {
         hided2bridgeloader = false;
         let _d2bridge_loader = document.getElementById('d2bridge-loader');
-        _d2bridge_loader.style.backgroundColor = "";
+        if (_d2bridge_loader)
+          _d2bridge_loader.style.backgroundColor = "";
         $('#d2bridge-loader').show();
 
         setTimeout(() => {
-           if (d2bridgeloader) {
-              if (!hided2bridgeloader) {
+           if (d2bridgeloader && myGen === _d2bLockGen && !hided2bridgeloader) {
                  let _d2bridge_loader = document.getElementById('d2bridge-loader');
-                 _d2bridge_loader.style.backgroundColor = "rgba(255, 255, 255, 0.2)";
+                 if (_d2bridge_loader)
+                   _d2bridge_loader.style.backgroundColor = "rgba(255, 255, 255, 0.2)";
                  let _d2bridge_loader_wrapp = document.getElementById('d2bridge_loader_wrapp');
                  if (_d2bridge_loader_wrapp) {
                     _d2bridge_loader_wrapp.style.display = 'flex';
                  }
-              }
            }
         }, waitd2bridgeloader);
      }
@@ -25,6 +28,7 @@ function LockThreadClient()
 
 function UnLockThreadClient()
 {
+  _d2bLockGen++;
   hided2bridgeloader = true;
   requestAnimationFrame(() => {
      if (d2bridgeloader) {
@@ -130,7 +134,7 @@ $(document).ready(function() {
         }  
         
         @keyframes loading_loader {
-            0 {
+            0% {
                 transform: translate(0, 0);
             }
             50% {

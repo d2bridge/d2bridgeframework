@@ -1552,6 +1552,86 @@ end;
  end;
 
 
+ ID2BridgeItemHTMLStatCard = interface;
+ ID2BridgeItemHTMLDashboard = interface;
+
+ ID2BridgeItemHTMLStatCard = interface(ID2BridgeItem)
+  ['{A8D2F0C4-6E19-4B7A-91D3-5C4E8B2A0F67}']
+   function GetTitle: string;
+   procedure SetTitle(const Value: string);
+   function GetValue: string;
+   procedure SetValue(const Value: string);
+   function GetTrend: string;
+   procedure SetTrend(const Value: string);
+   function GetSubTitle: string;
+   procedure SetSubTitle(const Value: string);
+   function GetIconClass: string;
+   procedure SetIconClass(const Value: string);
+   function GetColSize: string;
+   procedure SetColSize(const Value: string);
+   function GetAccentColor: string;
+   procedure SetAccentColor(const Value: string);
+   function GetBackgroundColor: string;
+   procedure SetBackgroundColor(const Value: string);
+   function PrismStatCard: IPrismStatCard;
+
+   property Title: string read GetTitle write SetTitle;
+   property Value: string read GetValue write SetValue;
+   property Trend: string read GetTrend write SetTrend;
+   property SubTitle: string read GetSubTitle write SetSubTitle;
+   property IconClass: string read GetIconClass write SetIconClass;
+   property ColSize: string read GetColSize write SetColSize;
+   property AccentColor: string read GetAccentColor write SetAccentColor;
+   property BackgroundColor: string read GetBackgroundColor write SetBackgroundColor;
+ end;
+
+ ID2BridgeItemHTMLDashboardChart = interface(ID2BridgeItem)
+  ['{B4E7D1A9-2C83-4F5E-9A10-6D8B3C5E7F42}']
+   function GetColSize: string;
+   procedure SetColSize(const Value: string);
+   function GetChartTitle: string;
+   procedure SetChartTitle(const Value: string);
+   function PrismChart: IPrismDashboardChart;
+   property ColSize: string read GetColSize write SetColSize;
+   property ChartTitle: string read GetChartTitle write SetChartTitle;
+ end;
+
+ ID2BridgeItemHTMLDashboard = interface(ID2BridgeItem)
+  ['{C3A91E5B-2F74-4D8A-9B16-8E0C5A4D7F21}']
+   function GetTitle: string;
+   procedure SetTitle(const Value: string);
+   function GetColSize: string;
+   procedure SetColSize(const Value: string);
+   function Items: ID2BridgeAddItems;
+   function AddStatCard(
+     ATitle: string;
+     AValue: string = '';
+     ATrend: string = '';
+     AIconClass: string = '';
+     AColSize: string = '';
+     AItemID: string = '';
+     ACSSClass: string = '';
+     AHTMLExtras: string = '';
+     AHTMLStyle: string = ''
+   ): ID2BridgeItemHTMLStatCard;
+   function AddContentCard(AColSize: string = ''; AItemID: string = ''; ACSSClass: string = ''; AHTMLExtras: string = ''; AHTMLStyle: string = ''): ID2BridgeItemHTMLCard;
+   function AddChartBar(ATitle: string = ''; AColSize: string = ''; AItemID: string = ''): ID2BridgeItemHTMLDashboardChart;
+   function AddChartStackedBar(ATitle: string = ''; AColSize: string = ''; AItemID: string = ''): ID2BridgeItemHTMLDashboardChart;
+   function AddChartPie(ATitle: string = ''; AColSize: string = ''; AItemID: string = ''; ADonut: Boolean = False): ID2BridgeItemHTMLDashboardChart;
+   function AddChartLine(ATitle: string = ''; AColSize: string = ''; AItemID: string = ''): ID2BridgeItemHTMLDashboardChart;
+   function AddChartArea(ATitle: string = ''; AColSize: string = ''; AItemID: string = ''): ID2BridgeItemHTMLDashboardChart;
+   function AddChartCombo(ATitle: string = ''; AColSize: string = ''; AItemID: string = ''): ID2BridgeItemHTMLDashboardChart;
+   function AddChartGauge(ATitle: string = ''; AColSize: string = ''; AItemID: string = ''): ID2BridgeItemHTMLDashboardChart;
+   function AddChartRadar(ATitle: string = ''; AColSize: string = ''; AItemID: string = ''): ID2BridgeItemHTMLDashboardChart;
+   function AddChartScatter(ATitle: string = ''; AColSize: string = ''; AItemID: string = ''): ID2BridgeItemHTMLDashboardChart;
+   function AddChartFunnel(ATitle: string = ''; AColSize: string = ''; AItemID: string = ''): ID2BridgeItemHTMLDashboardChart;
+   function AddChartHeatmap(ATitle: string = ''; AColSize: string = ''; AItemID: string = ''): ID2BridgeItemHTMLDashboardChart;
+
+   property Title: string read GetTitle write SetTitle;
+   property ColSize: string read GetColSize write SetColSize;
+ end;
+
+
  ID2BridgeItemHTMLCarousel = interface(ID2BridgeItem)
   ['{4D5299E8-6B66-4281-9093-3C31CAFF3035}']
 {$IFNDEF FMX}
@@ -2035,6 +2115,20 @@ end;
 {$ENDIF}
    function QRCode(AText: string = ''; AItemID: string = ''; ASize: integer = 128; AColor: string = 'black'; ABackgroudColor: string = 'white'; ACSSClass: String = ''; AHTMLExtras: String = ''; AHTMLStyle: String = ''): ID2BridgeItemHTMLQRCode; overload;
    function Map(AItemID: string = ''; ACSSClass: String = ''; AHTMLExtras: String = ''; AHTMLStyle: String = ''): ID2BridgeItemHTMLMap;
+   function Dashboard(AItemID: string = ''; AColSize: string = ''; ACSSClass: String = ''; AHTMLExtras: String = ''; AHTMLStyle: String = ''): ID2BridgeItemHTMLDashboard;
+   function StatCard(ATitle: string; AValue: string = ''; ATrend: string = ''; AIconClass: string = ''; AColSize: string = ''; AItemID: string = ''; ACSSClass: String = ''; AHTMLExtras: String = ''; AHTMLStyle: String = ''): ID2BridgeItemHTMLStatCard;
+   function ContentCard(AColSize: string = ''; AItemID: string = ''; ACSSClass: String = ''; AHTMLExtras: String = ''; AHTMLStyle: String = ''): ID2BridgeItemHTMLCard;
+   function ChartBar(ATitle: string = ''; AColSize: string = ''; AItemID: string = ''; ACSSClass: String = ''; AHTMLExtras: String = ''; AHTMLStyle: String = ''): ID2BridgeItemHTMLDashboardChart;
+   function ChartStackedBar(ATitle: string = ''; AColSize: string = ''; AItemID: string = ''; ACSSClass: String = ''; AHTMLExtras: String = ''; AHTMLStyle: String = ''): ID2BridgeItemHTMLDashboardChart;
+   function ChartPie(ATitle: string = ''; AColSize: string = ''; AItemID: string = ''; ADonut: Boolean = False; ACSSClass: String = ''; AHTMLExtras: String = ''; AHTMLStyle: String = ''): ID2BridgeItemHTMLDashboardChart;
+   function ChartLine(ATitle: string = ''; AColSize: string = ''; AItemID: string = ''; ACSSClass: String = ''; AHTMLExtras: String = ''; AHTMLStyle: String = ''): ID2BridgeItemHTMLDashboardChart;
+   function ChartArea(ATitle: string = ''; AColSize: string = ''; AItemID: string = ''; ACSSClass: String = ''; AHTMLExtras: String = ''; AHTMLStyle: String = ''): ID2BridgeItemHTMLDashboardChart;
+   function ChartCombo(ATitle: string = ''; AColSize: string = ''; AItemID: string = ''; ACSSClass: String = ''; AHTMLExtras: String = ''; AHTMLStyle: String = ''): ID2BridgeItemHTMLDashboardChart;
+   function ChartGauge(ATitle: string = ''; AColSize: string = ''; AItemID: string = ''; ACSSClass: String = ''; AHTMLExtras: String = ''; AHTMLStyle: String = ''): ID2BridgeItemHTMLDashboardChart;
+   function ChartRadar(ATitle: string = ''; AColSize: string = ''; AItemID: string = ''; ACSSClass: String = ''; AHTMLExtras: String = ''; AHTMLStyle: String = ''): ID2BridgeItemHTMLDashboardChart;
+   function ChartScatter(ATitle: string = ''; AColSize: string = ''; AItemID: string = ''; ACSSClass: String = ''; AHTMLExtras: String = ''; AHTMLStyle: String = ''): ID2BridgeItemHTMLDashboardChart;
+   function ChartFunnel(ATitle: string = ''; AColSize: string = ''; AItemID: string = ''; ACSSClass: String = ''; AHTMLExtras: String = ''; AHTMLStyle: String = ''): ID2BridgeItemHTMLDashboardChart;
+   function ChartHeatmap(ATitle: string = ''; AColSize: string = ''; AItemID: string = ''; ACSSClass: String = ''; AHTMLExtras: String = ''; AHTMLStyle: String = ''): ID2BridgeItemHTMLDashboardChart;
 {$IFNDEF FMX}
    function QRCode(ADataSource: TDataSource; ADataField: string; AItemID: string = ''; ASize: integer = 128; AColor: string = 'black'; ABackgroudColor: string = 'white'; ACSSClass: String = ''; AHTMLExtras: String = ''; AHTMLStyle: String = ''): ID2BridgeItemHTMLQRCode; overload;
 {$ENDIF}

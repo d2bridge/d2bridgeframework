@@ -87,7 +87,7 @@ function GetCurrentProjectGroup: IOTAProjectGroup;
 {$ENDIF}
 
 const
-  D2BridgeWizardVersion = 2.52;
+  D2BridgeWizardVersion = 2.53;
 
 implementation
 

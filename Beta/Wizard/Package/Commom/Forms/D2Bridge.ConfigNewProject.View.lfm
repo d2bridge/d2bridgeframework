@@ -2165,8 +2165,8 @@ object D2BridgeConfigNewProject: TD2BridgeConfigNewProject
               Height = 19
               Top = 222
               Width = 161
-              Caption = 'Dashboard (available soon)'
-              Enabled = False
+              Caption = 'Dashboard'
+              Enabled = True
               TabOrder = 4
             end
           end

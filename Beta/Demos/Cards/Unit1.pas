@@ -48,6 +48,7 @@ type
 
   protected
    procedure ExportD2Bridge; override;
+   procedure BeginRender; override;
    procedure InitControlsD2Bridge(const PrismControl: TPrismControl); override;
    procedure RenderD2Bridge(const PrismControl: TPrismControl; var HTMLControl: string); override;
   end;
@@ -113,6 +114,15 @@ begin
   VCLObj(Label1, CSSClass.Text.Size.fs2 + ' ' + CSSClass.Text.Style.bold);
   VCLObj(Label2, CSSClass.Text.Size.fs3);
   VCLObj(Label3, CSSClass.Text.Size.fs4);
+
+  with Dashboard('homeDashboard').Items.Add do
+   with Row.Items.Add do
+   begin
+    StatCard('Orders', '0', '', 'fa-solid fa-bag-shopping', CSSClass.Col.colsize3, 'statOrders');
+    StatCard('Customers', '0', '', 'fa-solid fa-users', CSSClass.Col.colsize3, 'statCustomers');
+    StatCard('Revenue', '0', '', 'fa-solid fa-chart-line', CSSClass.Col.colsize3, 'statRevenue');
+    StatCard('Tickets', '0', '', 'fa-solid fa-headset', CSSClass.Col.colsize3, 'statTickets');
+   end;
 
   with Row.Items.Add do
   with HTMLDIV.Items.Add do
@@ -182,6 +192,35 @@ begin
 
   end;
  end;
+end;
+
+procedure TForm1.BeginRender;
+begin
+  inherited;
+
+  with D2Bridge.PrismControlFromID('statOrders').AsStatCard do
+  begin
+    Value := '145';
+    Trend := '+12%';
+  end;
+
+  with D2Bridge.PrismControlFromID('statCustomers').AsStatCard do
+  begin
+    Value := '89';
+    Trend := '+4%';
+  end;
+
+  with D2Bridge.PrismControlFromID('statRevenue').AsStatCard do
+  begin
+    Value := 'R$ 32k';
+    Trend := '+8%';
+  end;
+
+  with D2Bridge.PrismControlFromID('statTickets').AsStatCard do
+  begin
+    Value := '12';
+    Trend := '-2%';
+  end;
 end;
 
 procedure TForm1.InitControlsD2Bridge(const PrismControl: TPrismControl);

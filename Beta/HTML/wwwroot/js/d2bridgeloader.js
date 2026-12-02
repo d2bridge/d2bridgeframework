@@ -82,7 +82,7 @@ document.addEventListener("DOMContentLoaded", function() {
         }  
         
         @keyframes loading_loader {
-            0 {
+            0% {
                 transform: translate(0, 0);
             }
             50% {

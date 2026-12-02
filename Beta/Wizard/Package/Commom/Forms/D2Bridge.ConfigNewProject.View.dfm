@@ -1613,8 +1613,8 @@ object D2BridgeConfigNewProject: TD2BridgeConfigNewProject
               Top = 222
               Width = 161
               Height = 19
-              Caption = 'Dashboard (available'#160'soon)'
-              Enabled = False
+              Caption = 'Dashboard'
+              Enabled = True
               TabOrder = 2
             end
             object CheckBox_SignUp: TCheckBox

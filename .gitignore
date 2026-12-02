@@ -45,3 +45,19 @@ Beta/Demos/Maps/Config.ini
 Beta/Demos/Maps/web/MapDemo.exe
 Beta/Demos/Maps/web/Config.ini
 /Beta/Demos/Maps/web/wwwroot
+
+# Dashboard demo (local build artifacts)
+Beta/Demos/Dashboard/Dashboard.exe
+Beta/Demos/Dashboard/Dashboard.lps
+Beta/Demos/Dashboard/Config.ini
+/Beta/Demos/Dashboard/lib
+/Beta/Demos/Dashboard/backup
+/Beta/Demos/Dashboard/dcu
+/Beta/Demos/Dashboard/log
+/Beta/Demos/Dashboard/wwwroot
+/Beta/Demos/Dashboard/web
+Beta/Demos/Cards/Cards.exe
+Beta/Demos/Cards/Config.ini
+/Beta/Demos/Cards/wwwroot
+/Beta/Wizard/Package/lib
+/Beta/D2Bridge Framework/Prism/backup

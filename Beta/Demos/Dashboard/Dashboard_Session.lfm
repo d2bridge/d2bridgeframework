@@ -1,0 +1,4 @@
+inherited DashboardSession: TDashboardSession
+  Height = 600
+  Width = 600
+end
