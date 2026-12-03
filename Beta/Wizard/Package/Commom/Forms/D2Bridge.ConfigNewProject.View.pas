@@ -210,6 +210,12 @@ type
     Label30: TLabel;
     ComboBox_RestAPIServer: TComboBox;
     CheckBox_RestAPIServer_UseClass: TCheckBox;
+    Label_HTTPEngine: TLabel;
+    ComboBox_HTTPEngine: TComboBox;
+    Label_MormotPath: TLabel;
+    Edit_MormotPath: TEdit;
+    SpeedButton_MormotPath: TSpeedButton;
+    Label_MormotPathHint: TLabel;
     procedure FormShow(Sender: TObject);
     procedure Label_CloseClick(Sender: TObject);
     procedure Image_Button_NextClick(Sender: TObject);
@@ -233,6 +239,8 @@ type
     procedure Label_Select_ThirdParty_AllClick(Sender: TObject);
     procedure Label_Select_ThirdParty_NoneClick(Sender: TObject);
     procedure ComboBox_PlatformChange(Sender: TObject);
+    procedure ComboBox_HTTPEngineChange(Sender: TObject);
+    procedure SpeedButton_MormotPathClick(Sender: TObject);
     procedure Image_Button_LicenceClick(Sender: TObject);
     procedure Label_Button_LicenceClick(Sender: TObject);
   private
@@ -253,7 +261,11 @@ type
     Procedure LoadJSOND2BridgeWizard;
     procedure LoadFromIni;
     procedure SaveToIni;
+    procedure UpdateHTTPEngineUI;
+    function IsValidMormotRoot(const ARoot: string): Boolean;
   public
+    function UseMormotEngine: Boolean;
+    function MormotRootPath: string;
     property EnableCreateProject: Boolean read FEnableCreateProject;
 
     property TemplatesList: TD2BridgeTemplates read FTemplates;
@@ -552,6 +564,66 @@ begin
  Popule_ComboBox_Platform;
 end;
 
+function TD2BridgeConfigNewProject.UseMormotEngine: Boolean;
+begin
+ Result := Assigned(ComboBox_HTTPEngine) and
+   (Pos('MORMOT', UpperCase(ComboBox_HTTPEngine.Text)) > 0);
+end;
+
+function TD2BridgeConfigNewProject.MormotRootPath: string;
+begin
+ Result := '';
+ if Assigned(Edit_MormotPath) then
+  Result := Trim(Edit_MormotPath.Text);
+ Result := ExcludeTrailingPathDelimiter(Result);
+end;
+
+procedure TD2BridgeConfigNewProject.ComboBox_HTTPEngineChange(Sender: TObject);
+begin
+ UpdateHTTPEngineUI;
+end;
+
+procedure TD2BridgeConfigNewProject.UpdateHTTPEngineUI;
+begin
+ // mORMot root stays on Path Framework tab (always editable).
+ // Required only when HTTP engine = mORMot 2 (validated on Next).
+ if Assigned(Label_MormotPath) then
+ begin
+  if UseMormotEngine then
+   Label_MormotPath.Caption := 'mORMot 2 root (required)'
+  else
+   Label_MormotPath.Caption := 'mORMot 2 root (optional until selected)';
+ end;
+ if Assigned(Label_MormotPathHint) then
+ begin
+  if UseMormotEngine then
+   Label_MormotPathHint.Caption :=
+     'Required: select the mORMot 2 root folder (must contain src\core). Without it the project will not compile.'
+  else
+   Label_MormotPathHint.Caption :=
+     'Required when HTTP/WebSockets = mORMot 2. Folder must contain src\core (mormot.core.base).';
+ end;
+end;
+
+procedure TD2BridgeConfigNewProject.SpeedButton_MormotPathClick(Sender: TObject);
+begin
+ if not Assigned(Edit_MormotPath) then
+  Exit;
+ PathDialog_D2Bridge.{$IFDEF FPC}InitialDir{$ELSE}DefaultFolder{$ENDIF} := Edit_MormotPath.Text;
+ if PathDialog_D2Bridge.Execute then
+  Edit_MormotPath.Text := PathDialog_D2Bridge.FileName;
+end;
+
+function TD2BridgeConfigNewProject.IsValidMormotRoot(const ARoot: string): Boolean;
+var
+ vRoot: string;
+begin
+ vRoot := ExcludeTrailingPathDelimiter(Trim(ARoot));
+ Result := (vRoot <> '') and
+   DirectoryExists(vRoot) and
+   DirectoryExists(vRoot + PathDelim + 'src' + PathDelim + 'core');
+end;
+
 procedure TD2BridgeConfigNewProject.ComboBox_TemplateSelect(Sender: TObject);
 var
  vPathImage: String;
@@ -598,8 +670,20 @@ begin
  ComboBox_Platform.Items.Add('FMX for WEB');
 {$ENDIF}
 
+ if Assigned(ComboBox_HTTPEngine) then
+ begin
+  ComboBox_HTTPEngine.Items.Clear;
+  ComboBox_HTTPEngine.Items.Add('Indy (default)');
+  ComboBox_HTTPEngine.Items.Add('mORMot 2');
+  ComboBox_HTTPEngine.ItemIndex := 0;
+  ComboBox_HTTPEngine.OnChange := ComboBox_HTTPEngineChange;
+ end;
+
+ if Assigned(SpeedButton_MormotPath) and Assigned(SpeedButton4) then
+  SpeedButton_MormotPath.Glyph.Assign(SpeedButton4.Glyph);
 
  LoadFromIni;
+ UpdateHTTPEngineUI;
  FCloseAPP:= false;
  ComboBox_Template.Clear;
 
@@ -613,7 +697,8 @@ begin
  end else
  PageControl1.ActivePageIndex:= 0;
 
- TPanel(PageControl1.ActivePage.Controls[0]).Parent:= Panel_Client_Tabs;
+ if PageControl1.ActivePage.ControlCount > 0 then
+  TPanel(PageControl1.ActivePage.Controls[0]).Parent:= Panel_Client_Tabs;
 
  Label_Wizard_Version.Caption:= D2BridgeWizardVersionFullToString;
 end;
@@ -792,6 +877,32 @@ begin
     MessageDlg('Check Port Server number', mterror, [mbok], 0);
     Exit;
    end;
+
+   // mORMot selected: path is mandatory (compiler needs search paths)
+   if UseMormotEngine then
+   begin
+    if not IsValidMormotRoot(MormotRootPath) then
+    begin
+     Result:= false;
+     MessageDlg(
+       'mORMot 2 was selected, but the mORMot root path is missing or invalid.' + sLineBreak +
+       'Set the folder that contains src\core on the "Path Framework" tab' + sLineBreak +
+       '(required to compile with USE_MORMOT2).',
+       mtError, [mbOK], 0);
+     if PageControl1.ActivePageIndex <> 0 then
+     begin
+      if Panel_Client_Tabs.ControlCount > 0 then
+       Panel_Client_Tabs.Controls[0].Parent := PageControl1.ActivePage;
+      PageControl1.ActivePageIndex := 0;
+      if PageControl1.ActivePage.ControlCount > 0 then
+       TPanel(PageControl1.ActivePage.Controls[0]).Parent := Panel_Client_Tabs;
+      Check_Status_Components;
+     end;
+     if Assigned(Edit_MormotPath) then
+      Edit_MormotPath.SetFocus;
+     Exit;
+    end;
+   end;
   end;
  {$ENDREGION}
 
@@ -945,6 +1056,20 @@ begin
 
  //----- REST API Server - Use Classes
  CheckBox_RestAPIServer_UseClass.Checked:= ArqIni.ReadBool('Config', 'REST API Server - Use Classes', false);
+
+ //----- HTTP / WebSockets engine (directive only)
+ if Assigned(ComboBox_HTTPEngine) then
+ begin
+  if ComboBox_HTTPEngine.Items.IndexOf(ArqIni.ReadString('Config', 'HTTP Engine', '')) >= 0 then
+   ComboBox_HTTPEngine.ItemIndex:= ComboBox_HTTPEngine.Items.IndexOf(ArqIni.ReadString('Config', 'HTTP Engine', 'Indy (default)'));
+  if ComboBox_HTTPEngine.ItemIndex < 0 then
+   ComboBox_HTTPEngine.ItemIndex := 0;
+ end;
+
+ //----- mORMot root (Path Framework tab)
+ if Assigned(Edit_MormotPath) then
+  Edit_MormotPath.Text:= ArqIni.ReadString('Config', 'Mormot Root', '');
+ UpdateHTTPEngineUI;
 
  //----- SERVER NAME
  Edit_Server_Name.Text:= ArqIni.ReadString('Config', 'Server Name', 'D2Bridge Server');
@@ -1171,6 +1296,14 @@ begin
 
  //----- REST API Server - Use Classes
  ArqIni.WriteBool('Config', 'REST API Server - Use Classes', CheckBox_RestAPIServer_UseClass.Checked);
+
+ //----- HTTP / WebSockets engine (directive only)
+ if Assigned(ComboBox_HTTPEngine) then
+  ArqIni.WriteString('Config', 'HTTP Engine', ComboBox_HTTPEngine.Text);
+
+ //----- mORMot root (Path Framework tab)
+ if Assigned(Edit_MormotPath) then
+  ArqIni.WriteString('Config', 'Mormot Root', Edit_MormotPath.Text);
 
  //----- SERVER NAME
  ArqIni.WriteString('Config', 'Server Name', Edit_Server_Name.Text);

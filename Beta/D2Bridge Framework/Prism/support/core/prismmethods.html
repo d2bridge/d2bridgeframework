@@ -1084,7 +1084,18 @@ function D2B_InitF5Reload() {
 
   if (typeof d2bridgeSessionInactive !== 'undefined' && d2bridgeSessionInactive && !window.__d2bSessionInactiveShown) {
     window.__d2bSessionInactiveShown = true;
-    setTimeout(function () { D2B_ShowSessionInactive(null); }, 250);
+    setTimeout(function () {
+      // thenFn obrigatório: mensagem promete ir ao login; null deixava o OK sem ação
+      D2B_ShowSessionInactive(function () {
+        try {
+          var cookiePath = D2B_SoftReloadCookiePath();
+          document.cookie = 'D2Bridge_Token=; Max-Age=0; path=' + cookiePath;
+          document.cookie = 'D2Bridge_PrismSession=; Max-Age=0; path=' + cookiePath;
+          document.cookie = 'D2Bridge_ReloadPage=; Max-Age=0; path=' + cookiePath;
+        } catch (eClr) { }
+        try { location.reload(); } catch (eRel) { }
+      });
+    }, 250);
   }
 }
 
