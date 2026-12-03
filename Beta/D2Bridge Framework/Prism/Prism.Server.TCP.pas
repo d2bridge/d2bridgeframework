@@ -1485,27 +1485,19 @@ begin
  end;
 
 
- if vIsProc then
-  Result := true
- else
- begin
-  try
-   if AContext <> nil then
-   begin
-    try
-     if AContext.Connection <> nil then
-     begin
-      try
-       Result := AContext.Connection.Connected;
-      except
-       Result := false;
-      end;
-     end;
-    except
-    end;
-   end;
-  except
-  end;
+ // Keep-alive Indy: continua o worker somente com WebSocket Established + conexao valida.
+ // HTTP one-shot (incl. Auth/vIsProc) encerra a thread (Result=False).
+ try
+  if (AContext <> nil) and
+     Assigned(AContext.Data) and
+     (AContext.Data is TPrismWebSocketContext) and
+     TPrismWebSocketContext(AContext.Data).Established and
+     IdContextConnected(AContext) then
+   Result := true
+  else
+   Result := false;
+ except
+  Result := false;
  end;
 end;
 {$ENDIF}
@@ -2701,7 +2693,11 @@ begin
     on E: Exception do
     begin
      Result:= [];
-
+     // Falha de I/O WS: derruba a conexao para nao manter Connected fantasma no DoExecute.
+     try
+       CloseGracefully;
+     except
+     end;
      //OutputDebugString(PWideChar(E.Message));
     end;
   end;
