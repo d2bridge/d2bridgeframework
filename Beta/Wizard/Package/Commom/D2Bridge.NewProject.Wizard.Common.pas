@@ -156,6 +156,7 @@ var
   sUnitLogin, sFormLogin: string;
   sUnitDashboard, sFormDashboard: string;
   sExtraFormUnits: string;
+  sMormotRoot, sMormotSearch: string;
   sTypeServer: TTypeServer;
   sRESTAPIServerUnitAuthFile, sRESTAPIServerUnitPingFile: string;
   sRESTAPIServerUnitAuthClassFile, sRESTAPIServerUnitPingClassFile: string;
@@ -356,6 +357,13 @@ begin
       sD2BridgeDirectives.Add('DEVEXPRESS_AVAILABLE');
      if WizardForm.CheckListBox_ThirdParty.Checked[WizardForm.CheckListBox_ThirdParty.Items.IndexOf('JVCL')] then
       sD2BridgeDirectives.Add('JVCL_AVAILABLE');
+     // HTTP/WebSockets: Indy (default) or mORMot 2
+     // DOC: -dUSE_MORMOT2 and -dFORCE_OPENSSL together
+     if WizardForm.UseMormotEngine then
+     begin
+      sD2BridgeDirectives.Add('USE_MORMOT2');
+      sD2BridgeDirectives.Add('FORCE_OPENSSL');
+     end;
 
 
      //----- CREATE PROJECT DIRECTORY
@@ -847,7 +855,54 @@ begin
 {$IFDEF FPC}
       if WizardForm.ComboBox_Server_Type.Text = 'Server Console (Recommended)' then
        sFileContent:= StringReplace(sFileContent, '{D2BridgeServerUnit}', 'Unit_D2Bridge_Server_Console.pas', [rfIgnoreCase, rfReplaceAll]);
+
+      // Lazarus CustomOptions do not use {D2BridgeDirectives}
+      if WizardForm.UseMormotEngine then
+      begin
+       sFileContent := StringReplace(sFileContent,
+         '<CustomOptions Value="-dD2Bridge -dD2Docker"/>',
+         '<CustomOptions Value="-dD2Bridge -dD2Docker -dUSE_MORMOT2 -dFORCE_OPENSSL"/>', [rfReplaceAll]);
+       sFileContent := StringReplace(sFileContent,
+         '<CustomOptions Value="-dD2Bridge"/>',
+         '<CustomOptions Value="-dD2Bridge -dUSE_MORMOT2 -dFORCE_OPENSSL"/>', [rfReplaceAll]);
+      end;
 {$ENDIF}
+
+      // Inject mORMot search paths from the path informed on Path Framework tab (DOC)
+      if WizardForm.UseMormotEngine then
+      begin
+       sMormotRoot := WizardForm.MormotRootPath;
+{$IFDEF FPC}
+       sMormotSearch :=
+         sMormotRoot + PathDelim + 'src;' +
+         sMormotRoot + PathDelim + 'src' + PathDelim + 'core;' +
+         sMormotRoot + PathDelim + 'src' + PathDelim + 'net;' +
+         sMormotRoot + PathDelim + 'src' + PathDelim + 'lib;' +
+         sMormotRoot + PathDelim + 'src' + PathDelim + 'crypt;' +
+         sMormotRoot + PathDelim + 'static' + PathDelim + '$(TargetCPU)-$(TargetOS);';
+       sFileContent := StringReplace(sFileContent,
+         '<IncludeFiles Value="$(ProjOutDir)"/>',
+         '<IncludeFiles Value="$(ProjOutDir);' + sMormotRoot + PathDelim + 'src"/>', [rfReplaceAll]);
+       sFileContent := StringReplace(sFileContent,
+         '<OtherUnitFiles Value="',
+         '<OtherUnitFiles Value="' + sMormotSearch, [rfReplaceAll]);
+{$ELSE}
+       sMormotRoot := StringReplace(sMormotRoot, '\', '/', [rfReplaceAll]);
+       sMormotSearch :=
+         sMormotRoot + '/src;' +
+         sMormotRoot + '/src/core;' +
+         sMormotRoot + '/src/net;' +
+         sMormotRoot + '/src/lib;' +
+         sMormotRoot + '/src/crypt;' +
+         sMormotRoot + '/static/x86_64-win64;' +
+         sMormotRoot + '/static/delphi;';
+       sFileContent := StringReplace(sFileContent,
+         '<DCC_UnitSearchPath>' + sD2BridgeFrameworkSearchPath,
+         '<DCC_IncludePath>' + sMormotRoot + '/src;$(DCC_IncludePath)</DCC_IncludePath>' + sLineBreak +
+         '        <DCC_UnitSearchPath>' + sMormotSearch + sD2BridgeFrameworkSearchPath,
+         [rfReplaceAll]);
+{$ENDIF}
+      end;
 
       //Replace Language Support Resource
       if (WizardForm.ComboBox_Enabled_Multi_Languages.Text = 'Yes') and (WizardForm.ComboBox_Embed_Translation_Files.Text = 'Yes') then
@@ -1016,6 +1071,9 @@ begin
         sFile:= TStringStream.Create('', TEncoding.UTF8);
         sFile.LoadFromFile(GetRealFilePath(ServersFile));
         sFileContent:= sFile.DataString;
+        // Avoid UTF-8 BOM char (#$FEFF) leaking into .pas (E2029 'UNIT' expected)
+        if (sFileContent <> '') and (sFileContent[1] = #$FEFF) then
+         Delete(sFileContent, 1, 1);
 
         //----- PrimaryForm / Class
         sFileContent := StringReplace(sFileContent, '{PrimaryFormClass}', sClassPrimaryForm, [rfIgnoreCase, rfReplaceAll]);
@@ -1057,6 +1115,9 @@ begin
      sFile:= TStringStream.Create('', TEncoding.UTF8);
      sFile.LoadFromFile(GetRealFilePath(sPathUnitServer));
      sFileContent:= sFile.DataString;
+     // Avoid UTF-8 BOM char (#$FEFF) leaking into .pas (E2029 'UNIT' expected)
+     if (sFileContent <> '') and (sFileContent[1] = #$FEFF) then
+      Delete(sFileContent, 1, 1);
 
      //----- PrimaryForm / Class
      sFileContent := StringReplace(sFileContent, '{PrimaryFormClass}', sClassPrimaryForm, [rfIgnoreCase, rfReplaceAll]);

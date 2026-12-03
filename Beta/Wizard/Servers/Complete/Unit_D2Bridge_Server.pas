@@ -1,4 +1,4 @@
-﻿{
+{
  +--------------------------------------------------------------------------+
   D2Bridge Framework Content
 
@@ -82,7 +82,11 @@ implementation
 
 Uses
  {PrimaryFormUnit},
- D2Bridge.BaseClass;
+ D2Bridge.BaseClass
+{$IFDEF USE_MORMOT2}
+ ,Prism.MormotCompat, mormot.core.base
+{$ENDIF}
+ ;
 
 
 {$R *.dfm}
@@ -95,6 +99,10 @@ begin
 end;
 
 procedure TForm_D2Bridge_Server.Button_StartClick(Sender: TObject);
+{$IFDEF USE_MORMOT2}
+var
+ ltyTLSContext: TMormotTlsConfig;
+{$ENDIF}
 begin
  D2BridgeServerController.PrimaryFormClass:= {PrimaryFormClass};
 
@@ -170,12 +178,22 @@ begin
 
  if D2BridgeServerController.Prism.Options.SSL then
  begin
+{$IFNDEF USE_MORMOT2}
   //Cert File
   D2BridgeServerController.Prism.SSLOptions.CertFile:= '{Certificate}';
   //Cert Key Domain File
   D2BridgeServerController.Prism.SSLOptions.KeyFile:= '{Certificate_Key}';
   //Cert Intermediate (case Let�s Encrypt)
   D2BridgeServerController.Prism.SSLOptions.RootCertFile:= '{Certificate Intermediate}';
+{$ELSE}
+  ltyTLSContext.Enabled := True;
+  ltyTLSContext.CertificateFile := '{Certificate}';
+  ltyTLSContext.PrivateKeyFile := '{Certificate_Key}';
+  ltyTLSContext.CACertificatesFile := '{Certificate Intermediate}';
+  ltyTLSContext.PrivateKeyPassword := '';
+  ltyTLSContext.IgnoreCertificateErrors := True;
+  D2BridgeServerController.Prism.PrismServer.TLSContext := ltyTLSContext;
+{$ENDIF}
  end;
 
  D2BridgeServerController.Prism.Options.PathJS:= '{PathJS}';

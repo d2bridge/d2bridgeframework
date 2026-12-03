@@ -725,6 +725,96 @@ object D2BridgeConfigNewProject: TD2BridgeConfigNewProject
               ParentFont = False
               TabOrder = 0
             end
+            object Label_MormotPath: TLabel
+              Left = 0
+              Top = 90
+              Width = 200
+              Height = 13
+              Caption = 'mORMot 2 root (optional until selected)'
+              Font.Charset = DEFAULT_CHARSET
+              Font.Color = 9737364
+              Font.Height = -11
+              Font.Name = 'Segoe UI'
+              Font.Style = []
+              ParentFont = False
+            end
+            object Edit_MormotPath: TEdit
+              Left = 0
+              Top = 107
+              Width = 419
+              Height = 23
+              BevelInner = bvNone
+              BevelOuter = bvNone
+              BiDiMode = bdLeftToRight
+              Ctl3D = True
+              Font.Charset = DEFAULT_CHARSET
+              Font.Color = clBlack
+              Font.Height = -12
+              Font.Name = 'Segoe UI'
+              Font.Style = []
+              ParentBiDiMode = False
+              ParentCtl3D = False
+              ParentFont = False
+              TabOrder = 1
+            end
+            object SpeedButton_MormotPath: TSpeedButton
+              Left = 420
+              Top = 107
+              Width = 28
+              Height = 23
+              Glyph.Data = {
+                36040000424D3604000000000000360000002800000010000000100000000100
+                2000000000000004000000000000000000000000000000000000000000000000
+                0000000000000000000000000000000000000000000000000000000000000000
+                0000000000000000000000000000000000000000000000000000000000000000
+                0000000000000000000000000000000000000000000000000000000000000000
+                00000000000000000000000000000000000000000000000000002828284D223B
+                484D72C4EEFF72C4EEFF72C4EEFF72C4EEFF72C4EEFF72C4EEFF72C4EEFF72C4
+                EEFF72C4EEFF72C4EEFF72C4EEFF223B484D0000000000000000848484FF2828
+                284D223B484D72C4EEFF72C4EEFF72C4EEFF72C4EEFF72C4EEFF72C4EEFF72C4
+                EEFF72C4EEFF72C4EEFF72C4EEFF72C4EEFF223B484D00000000848484FF8484
+                84FF2828284D223B484D72C4EEFF72C4EEFF72C4EEFF72C4EEFF72C4EEFF72C4
+                EEFF72C4EEFF72C4EEFF72C4EEFF72C4EEFF72C4EEFF223B484D848484FF8484
+                84FF848484FF2828284D223B484D72C4EEFF72C4EEFF72C4EEFF72C4EEFF72C4
+                EEFF72C4EEFF72C4EEFF72C4EEFF72C4EEFF72C4EEFF72C4EEFF848484FF8484
+                84FF848484FF848484FF2828284D000000000000000000000000223B484D72C4
+                EEFF72C4EEFF72C4EEFF72C4EEFF72C4EEFF72C4EEFF223B484D848484FF8484
+                84FF848484FF848484FF848484FF848484FF848484FF848484FF2828284D0000
+                0000000000000000000000000000000000000000000000000000848484FF8484
+                84FF848484FF848484FF848484FF848484FF848484FF848484FF848484FF8484
+                84FF848484FF848484FF848484FF848484FF0000000000000000848484FF8484
+                84FF848484FF848484FF848484FF848484FF848484FF848484FF848484FF8484
+                84FF848484FF848484FF848484FF848484FF0000000000000000848484FF8484
+                84FF848484FF848484FF848484FF848484FF848484FF848484FF848484FF8484
+                84FF848484FF848484FF848484FF2828284D0000000000000000848484FF8484
+                84FF848484FF848484FF848484FF848484FF848484FF2828284D000000000000
+                00000000000000000000000000000000000000000000000000002828284D8484
+                84FF848484FF848484FF848484FF848484FF2828284D00000000000000000000
+                0000000000000000000000000000000000000000000000000000000000000000
+                0000000000000000000000000000000000000000000000000000000000000000
+                0000000000000000000000000000000000000000000000000000000000000000
+                0000000000000000000000000000000000000000000000000000000000000000
+                0000000000000000000000000000000000000000000000000000000000000000
+                0000000000000000000000000000000000000000000000000000000000000000
+                0000000000000000000000000000000000000000000000000000}
+              OnClick = SpeedButton_MormotPathClick
+            end
+            object Label_MormotPathHint: TLabel
+              Left = 0
+              Top = 136
+              Width = 447
+              Height = 34
+              AutoSize = False
+              Caption = 
+                'Required when HTTP/WebSockets = mORMot 2. Folder must contain src\core (mormot.core.base).'
+              Font.Charset = DEFAULT_CHARSET
+              Font.Color = 9737364
+              Font.Height = -11
+              Font.Name = 'Segoe UI'
+              Font.Style = []
+              ParentFont = False
+              WordWrap = True
+            end
           end
         end
         object TabSheet1: TTabSheet
@@ -1049,6 +1139,42 @@ object D2BridgeConfigNewProject: TD2BridgeConfigNewProject
               Height = 17
               Caption = 'Use Classes'
               TabOrder = 9
+            end
+            object Label_HTTPEngine: TLabel
+              Left = 0
+              Top = 265
+              Width = 102
+              Height = 13
+              Caption = 'HTTP / WebSockets:'
+              Font.Charset = DEFAULT_CHARSET
+              Font.Color = 9737364
+              Font.Height = -11
+              Font.Name = 'Segoe UI'
+              Font.Style = []
+              ParentFont = False
+            end
+            object ComboBox_HTTPEngine: TComboBox
+              Left = 109
+              Top = 261
+              Width = 220
+              Height = 23
+              BevelInner = bvNone
+              BevelOuter = bvNone
+              Style = csDropDownList
+              Ctl3D = True
+              Font.Charset = DEFAULT_CHARSET
+              Font.Color = clBlack
+              Font.Height = -12
+              Font.Name = 'Segoe UI'
+              Font.Style = []
+              ItemIndex = 0
+              ParentCtl3D = False
+              ParentFont = False
+              TabOrder = 10
+              Text = 'Indy (default)'
+              Items.Strings = (
+                'Indy (default)'
+                'mORMot 2')
             end
           end
         end

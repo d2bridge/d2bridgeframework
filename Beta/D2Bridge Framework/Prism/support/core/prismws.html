@@ -93,9 +93,20 @@ function startPrismServer() {
                                 hideOverlayError();
                             } else
                             if (response.status === 401) {
+                                // Limpa ReloadPage: cookie standby do F5Reload não pode
+                                // transformar este reload de reconnect em SoftReload falho
+                                // ("Sessão inativa") quando a sessão já expirou.
+                                try {
+                                  var p = (typeof D2B_SoftReloadCookiePath === 'function') ? D2B_SoftReloadCookiePath() : '/';
+                                  document.cookie = 'D2Bridge_ReloadPage=; Max-Age=0; path=' + p;
+                                } catch (eClr) { }
                                 location.reload();
                             } else
                             if (response.status === 200) {
+                                try {
+                                  var p2 = (typeof D2B_SoftReloadCookiePath === 'function') ? D2B_SoftReloadCookiePath() : '/';
+                                  document.cookie = 'D2Bridge_ReloadPage=; Max-Age=0; path=' + p2;
+                                } catch (eClr2) { }
                                 location.reload();
                             } else {
                                 setTimeout(checkSiteStatus, 1000);
