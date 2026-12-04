@@ -564,6 +564,8 @@ begin
  if FDestroying then
   Exit;
 
+ // Destroying cedo: Exist() nao reusa sessao no SoftReload.
+ // Closing so DEPOIS do ExecJS — ExecJS e bloqueado quando Closing=true.
  FDestroying:= true;
 
  if not ACreateNewSession then
@@ -582,19 +584,51 @@ begin
  end else
  begin
   try
+   // Logout: marca close intencional (sem overlay 500), limpa SoftReload e vai ao login
+   // sem hash (#). isReloadPage/__d2bIntentionalClose evitam showOverlayError no WS close.
    ExecJS(
+     'window.__d2bIntentionalClose = true;' + sLineBreak +
+     'try { isReloadPage = true; } catch (eIR) {}' + sLineBreak +
+     'try { if (typeof hideOverlayError === "function") hideOverlayError(); } catch (eH) {}' + sLineBreak +
      'let iframe = document.getElementById("iframeoverlayerror");' + sLineBreak +
      'if (iframe) {' + sLineBreak +
      '    iframe.parentNode.removeChild(iframe);' + sLineBreak +
      '}' + sLineBreak +
-     'prismws = null;' + sLineBreak +
-     'setTimeout(function() {' + sLineBreak +
-     '    window.location.reload();' + sLineBreak +
-     '}, 1500);'
+     'try {' + sLineBreak +
+     '  if (window.sessionStorage) {' + sLineBreak +
+     '    sessionStorage.removeItem("D2B_Token");' + sLineBreak +
+     '    sessionStorage.removeItem("D2B_UUID");' + sLineBreak +
+     '  }' + sLineBreak +
+     '} catch (e0) {}' + sLineBreak +
+     'try {' + sLineBreak +
+     '  var p = (typeof D2B_SoftReloadCookiePath === "function") ? D2B_SoftReloadCookiePath() : (window.location.pathname || "/");' + sLineBreak +
+     '  document.cookie = "D2Bridge_Token=; Max-Age=0; path=" + p;' + sLineBreak +
+     '  document.cookie = "D2Bridge_PrismSession=; Max-Age=0; path=" + p;' + sLineBreak +
+     '  document.cookie = "D2Bridge_ReloadPage=; Max-Age=0; path=" + p;' + sLineBreak +
+     '  if (p !== "/" && p.slice(-1) !== "/") {' + sLineBreak +
+     '    document.cookie = "D2Bridge_Token=; Max-Age=0; path=" + p + "/";' + sLineBreak +
+     '    document.cookie = "D2Bridge_PrismSession=; Max-Age=0; path=" + p + "/";' + sLineBreak +
+     '    document.cookie = "D2Bridge_ReloadPage=; Max-Age=0; path=" + p + "/";' + sLineBreak +
+     '  }' + sLineBreak +
+     '} catch (e1) {}' + sLineBreak +
+     'try {' + sLineBreak +
+     '  var url = window.location.pathname || "/";' + sLineBreak +
+     '  if (window.location.search) url = url + window.location.search;' + sLineBreak +
+     '  window.location.replace(url);' + sLineBreak +
+     '} catch (e2) {' + sLineBreak +
+     '  window.location.href = "/";' + sLineBreak +
+     '}'
    );
   except
   end;
+  // Deixa o ExecJS chegar no browser antes do disconnect (evita race do overlay)
+  try
+   Sleep(150);
+  except
+  end;
  end;
+
+ FClosing:= true;
 
  try
   PrismBaseClass.PrismServer.DisconnectWebSocketMessage(Self, true);

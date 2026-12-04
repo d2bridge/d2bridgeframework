@@ -551,12 +551,10 @@ begin
 //     end
 //    );
 
-    // Aviso "Sessão inativa" só para SoftReload/F5 (F5Reload=true).
-    // Form.Show também usa cookie ReloadPage; se a sessão não for recuperada
-    // (ex.: WS Indy falhou / cookies antigos), NÃO deve disparar esse aviso —
-    // senão qualquer clique/menu mostra Swal mesmo com idle/F5Reload desligados.
-    if APrismRequest.ReloadPage and PrismBaseClass.Options.F5Reload then
-     vPrismSession.NotifySessionInactive:= true;
+    // Sessao NOVA: nunca setar NotifySessionInactive.
+    // Cookie standby ReloadPage (F5Reload) + Create gerava Swal "Sessao inativa" no boot/restart.
+    // SoftReload valido continua no ramo de recuperacao (sem Create). Limpa cookies orfaos.
+    APrismRequest.ClearSoftReloadCookies:= true;
 
     PrismBaseClass.Sessions.Add(vPrismSession);
     vPrismSession.URI.Raw:= APrismRequest.FullURL;

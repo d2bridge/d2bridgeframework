@@ -1697,16 +1697,36 @@ begin
       //     xIOHandle.WriteLn('Keep-Alive: timeout='+IntToStr(Fhtmlconnectiontimeout)+', max='+IntToStr(Fhtmlconnectionmax));
       xIOHandle.WriteLn('Server: '+fServerName);
       //xIOHandle.WriteLn('Link: </error500.html>; rel=prefetch');
-      //if (AnsiPos('/reloadpage?token=', xPrismRequest.Path) > 0) then
-      if xPrismRequest.ReloadPage then
+      // SoftReload consumido OU sessao nova (Create): limpa cookies orfaos.
+      // Emite path com e sem barra final (client usa pathname; AppBase pode divergir).
+      if xPrismRequest.ReloadPage or xPrismRequest.ClearSoftReloadCookies then
       begin
        vAppBase:= xPrismRequest.AppBase;
-       if not vAppBase.EndsWith('/') then
-        vAppBase:= vAppBase + '/';
+       if vAppBase = '' then
+        vAppBase:= '/';
        xIOHandle.WriteLn('Set-Cookie: D2Bridge_Token=; Max-Age=0; path='+ vAppBase);
        xIOHandle.WriteLn('Set-Cookie: D2Bridge_PrismSession=; Max-Age=0; path='+ vAppBase);
        xIOHandle.WriteLn('Set-Cookie: D2Bridge_ReloadPage=; Max-Age=0; path='+ vAppBase);
        xIOHandle.WriteLn('Set-Cookie: D2DockerInstance=; Max-Age=0; path='+ vAppBase);
+       if vAppBase.EndsWith('/') then
+       begin
+        if Length(vAppBase) > 1 then
+        begin
+         vAppBase:= Copy(vAppBase, 1, Length(vAppBase) - 1);
+         xIOHandle.WriteLn('Set-Cookie: D2Bridge_Token=; Max-Age=0; path='+ vAppBase);
+         xIOHandle.WriteLn('Set-Cookie: D2Bridge_PrismSession=; Max-Age=0; path='+ vAppBase);
+         xIOHandle.WriteLn('Set-Cookie: D2Bridge_ReloadPage=; Max-Age=0; path='+ vAppBase);
+         xIOHandle.WriteLn('Set-Cookie: D2DockerInstance=; Max-Age=0; path='+ vAppBase);
+        end;
+       end
+       else
+       begin
+        vAppBase:= vAppBase + '/';
+        xIOHandle.WriteLn('Set-Cookie: D2Bridge_Token=; Max-Age=0; path='+ vAppBase);
+        xIOHandle.WriteLn('Set-Cookie: D2Bridge_PrismSession=; Max-Age=0; path='+ vAppBase);
+        xIOHandle.WriteLn('Set-Cookie: D2Bridge_ReloadPage=; Max-Age=0; path='+ vAppBase);
+        xIOHandle.WriteLn('Set-Cookie: D2DockerInstance=; Max-Age=0; path='+ vAppBase);
+       end;
       end;
 {$IFDEF D2DOCKER}
        xIOHandle.WriteLn('D2DockerInstance: ' + PrismBaseClass.ServerController.D2DockerInstanceAlias);
@@ -3340,14 +3360,33 @@ begin
           begin
             Ctxt.OutContentType := StringToUtf8(vPrismResponse.ContentType);
             Ctxt.OutContent := StringToUtf8(vPrismResponse.Content);
-            if vPrismRequest.ReloadPage then
+            if vPrismRequest.ReloadPage or vPrismRequest.ClearSoftReloadCookies then
             begin
               vAppBase := vPrismRequest.AppBase;
-              if not vAppBase.EndsWith('/') then vAppBase := vAppBase + '/';
+              if vAppBase = '' then vAppBase := '/';
               Ctxt.AddOutHeader([
                 'Set-Cookie: D2Bridge_Token=; Max-Age=0; path='+vAppBase,
                 'Set-Cookie: D2Bridge_PrismSession=; Max-Age=0; path='+vAppBase,
                 'Set-Cookie: D2Bridge_ReloadPage=; Max-Age=0; path='+vAppBase]);
+              if vAppBase.EndsWith('/') then
+              begin
+                if Length(vAppBase) > 1 then
+                begin
+                  vAppBase := Copy(vAppBase, 1, Length(vAppBase) - 1);
+                  Ctxt.AddOutHeader([
+                    'Set-Cookie: D2Bridge_Token=; Max-Age=0; path='+vAppBase,
+                    'Set-Cookie: D2Bridge_PrismSession=; Max-Age=0; path='+vAppBase,
+                    'Set-Cookie: D2Bridge_ReloadPage=; Max-Age=0; path='+vAppBase]);
+                end;
+              end
+              else
+              begin
+                vAppBase := vAppBase + '/';
+                Ctxt.AddOutHeader([
+                  'Set-Cookie: D2Bridge_Token=; Max-Age=0; path='+vAppBase,
+                  'Set-Cookie: D2Bridge_PrismSession=; Max-Age=0; path='+vAppBase,
+                  'Set-Cookie: D2Bridge_ReloadPage=; Max-Age=0; path='+vAppBase]);
+              end;
             end;
             Result := HTTP_SUCCESS;
             DoFinishedGetHTML(vPrismWSContext);
