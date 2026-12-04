@@ -296,7 +296,8 @@ begin
    begin
     vPrismSession:= FDictSessions.Items[AUUID];
     if Assigned(vPrismSession) then
-     if vPrismSession.Closing then
+     // Closing/Destroying: Close(True)/logout — nao reusar no SoftReload
+     if vPrismSession.Closing or vPrismSession.Destroying then
       result:= false
      else
       result:= true
@@ -331,7 +332,7 @@ begin
      if FDictInfoSessions.Items[AUUID] = AToken then
      begin
       vPrismSession:= FDictSessions.Items[AUUID];
-      if vPrismSession.Closing then
+      if vPrismSession.Closing or vPrismSession.Destroying then
        result:= false
       else
        result:= true

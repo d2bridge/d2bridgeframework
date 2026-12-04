@@ -952,13 +952,40 @@ end;
 
 procedure TPrismForm.ProcessControlsToHTML(var HTMLText: String);
 var
- I, SearchFrom, PosInit, PosEnd, NameEnd, TokenLen: Integer;
- TokenName, vHTML: string;
+ I, SearchFrom, PosInit, PosEnd, NameEnd, TokenLen, UnfPos: Integer;
+ TokenName, vHTML, vUnf: string;
  vFound: Boolean;
+ Used: TArray<Boolean>;
 begin
- // Varre o HTML pelos tokens {%Nome ...%}. Nao depende de Unformated
- // nem da ordem dos Controls. Avanca para DEPOIS do HTML inserido
- // para o %} do <style> da grid editavel nao "comer" a proxima token.
+ // Hibrido 2.5.84 + 2.5.94:
+ // 1) Replace por UnformatedHTMLControl (1a ocorrencia) — evita nested+SideMenu
+ //    amarrar {%MAINMENU1%} no controle errado (match por Name) e esvaziar a area.
+ // 2) Walker {%Nome%} so para tokens restantes (grids com %} no <style>).
+ //    Match APENAS NamePrefix (nao Name) e cada control no maximo uma vez.
+
+ SetLength(Used, Controls.Count);
+ for I:= 0 to Controls.Count-1 do
+  Used[I]:= False;
+
+ // Passo 1: comportamento classico por Unformated (instancia exata)
+ for I:= 0 to Controls.Count-1 do
+ begin
+  if Used[I] then
+   Continue;
+  if (Controls[I].HTMLControl = '') or (Controls[I].UnformatedHTMLControl = '') then
+   Continue;
+
+  vUnf:= Controls[I].UnformatedHTMLControl;
+  UnfPos:= AnsiPos(AnsiUpperCase(vUnf), AnsiUpperCase(HTMLText));
+  if UnfPos < 1 then
+   Continue;
+
+  Delete(HTMLText, UnfPos, Length(vUnf));
+  Insert(Controls[I].HTMLControl, HTMLText, UnfPos);
+  Used[I]:= True;
+ end;
+
+ // Passo 2: tokens {%Nome ...%} que sobraram (ex.: grid editavel)
  SearchFrom:= 1;
  while SearchFrom <= Length(HTMLText) do
  begin
@@ -983,8 +1010,11 @@ begin
   if TokenName <> '' then
   begin
    for I:= 0 to Controls.Count-1 do
-    if SameText(Controls[I].NamePrefix, TokenName) or
-       SameText(Controls[I].Name, TokenName) then
+   begin
+    if Used[I] then
+     Continue;
+    // So NamePrefix: SameText(Name) causava cross-wire MainMenu1 nested vs pai
+    if SameText(Controls[I].NamePrefix, TokenName) then
     begin
      vFound:= True;
      if Controls[I].HTMLControl = '' then
@@ -995,8 +1025,10 @@ begin
      vHTML:= Controls[I].HTMLControl;
      if vHTML = '' then
       vHTML:= '<div class="col"><!-- D2B sem HTMLControl: '+TokenName+' --></div>';
+     Used[I]:= True;
      Break;
     end;
+   end;
   end;
 
   if vFound and (vHTML <> '') then

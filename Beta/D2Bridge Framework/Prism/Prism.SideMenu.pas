@@ -190,9 +190,10 @@ begin
     vMenuHTML.Add('  }');
 
   // Close sidebar when user clicks outside (without breaking other click handlers)
+    // Usa NamePrefix (nao MAINMENU1 fixo) — nested/prefix nao colide com o menu do template
     vMenuHTML.Add('  document.addEventListener("click", function (e) {');
-    vMenuHTML.Add('    const sidebar = document.getElementById("MAINMENU1");');
-    vMenuHTML.Add('    const button  = document.getElementById("MAINMENU1button");');
+    vMenuHTML.Add('    const sidebar = document.getElementById("'+AnsiUpperCase(NamePrefix)+'");');
+    vMenuHTML.Add('    const button  = document.getElementById("'+AnsiUpperCase(NamePrefix)+'button");');
     vMenuHTML.Add('    if (!sidebar || !button) return;');
 
     vMenuHTML.Add('    if (!isSidebarVisible(sidebar)) return;');

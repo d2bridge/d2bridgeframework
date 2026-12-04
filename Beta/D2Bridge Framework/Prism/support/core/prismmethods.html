@@ -981,7 +981,6 @@ function D2B_SoftReloadPage() {
   var creds = D2B_SoftReloadCreds();
   var token = creds.token;
   var uuid = creds.uuid;
-  var cookiePath = D2B_SoftReloadCookiePath();
   var formUUID = uuid;
   try {
     if (window.D2BridgeBrowserBack && window.D2BridgeBrowserBack.formUUID)
@@ -1024,79 +1023,95 @@ function D2B_SoftReloadPage() {
   }
 
   D2B_ShowSessionInactive(function () {
-    try {
-      document.cookie = 'D2Bridge_Token=; Max-Age=0; path=' + cookiePath;
-      document.cookie = 'D2Bridge_PrismSession=; Max-Age=0; path=' + cookiePath;
-      document.cookie = 'D2Bridge_ReloadPage=; Max-Age=0; path=' + cookiePath;
-    } catch (e) { }
+    D2B_ClearSoftReloadCookiesClient();
     location.reload();
   });
+}
+
+function D2B_ClearSoftReloadCookiesClient() {
+  try {
+    var cookiePath = D2B_SoftReloadCookiePath();
+    document.cookie = 'D2Bridge_Token=; Max-Age=0; path=' + cookiePath;
+    document.cookie = 'D2Bridge_PrismSession=; Max-Age=0; path=' + cookiePath;
+    document.cookie = 'D2Bridge_ReloadPage=; Max-Age=0; path=' + cookiePath;
+    if (cookiePath !== '/' && cookiePath.slice(-1) !== '/') {
+      var p2 = cookiePath + '/';
+      document.cookie = 'D2Bridge_Token=; Max-Age=0; path=' + p2;
+      document.cookie = 'D2Bridge_PrismSession=; Max-Age=0; path=' + p2;
+      document.cookie = 'D2Bridge_ReloadPage=; Max-Age=0; path=' + p2;
+    } else if (cookiePath.length > 1 && cookiePath.slice(-1) === '/') {
+      var p3 = cookiePath.slice(0, -1);
+      document.cookie = 'D2Bridge_Token=; Max-Age=0; path=' + p3;
+      document.cookie = 'D2Bridge_PrismSession=; Max-Age=0; path=' + p3;
+      document.cookie = 'D2Bridge_ReloadPage=; Max-Age=0; path=' + p3;
+    }
+  } catch (eClr) { }
+}
+
+function D2B_EnableF5ReloadHandlers() {
+  if (window.__d2bF5Bound) return;
+  window.__d2bF5Bound = true;
+
+  window.addEventListener('keydown', function (e) {
+    var key = e.key || '';
+    var isF5 = (key === 'F5') || (e.keyCode === 116);
+    var isReloadCombo = (e.ctrlKey || e.metaKey) && ((key === 'r') || (key === 'R') || (e.keyCode === 82));
+    if (!isF5 && !isReloadCombo) return;
+    e.preventDefault();
+    if (typeof e.stopPropagation === 'function') e.stopPropagation();
+    D2B_SoftReloadPage();
+  }, true);
+
+  // Cookies armados ANTES do refresh (pagehide e pouco confiavel no Chrome).
+  // Renova a cada 5s (Max-Age 15) para o botao refresh nativo achar ReloadPage no GET.
+  D2B_ArmSoftReloadCookies(false);
+  if (!window.__d2bSoftReloadArmTimer) {
+    window.__d2bSoftReloadArmTimer = setInterval(function () {
+      try { D2B_ArmSoftReloadCookies(false); } catch (eArm) { }
+    }, 5000);
+  }
+
+  var D2B_OnNativeUnload = function () {
+    try {
+      if (typeof isReloadPage !== 'undefined' && isReloadPage) return;
+      var creds = D2B_SoftReloadCreds();
+      if (!creds.token || !creds.uuid) return;
+      D2B_ArmSoftReloadCookies(true);
+      var formUUID = creds.uuid;
+      try {
+        if (window.D2BridgeBrowserBack && window.D2BridgeBrowserBack.formUUID)
+          formUUID = window.D2BridgeBrowserBack.formUUID;
+      } catch (e1) { }
+      D2B_NotifySoftReloadBeacon(creds.token, creds.uuid, formUUID);
+    } catch (e2) { }
+  };
+  window.addEventListener('pagehide', D2B_OnNativeUnload);
+  window.addEventListener('beforeunload', D2B_OnNativeUnload);
 }
 
 function D2B_InitF5Reload() {
   D2B_RememberSoftReloadCreds();
 
-  // Sem F5Reload: não armar SoftReload e NÃO mostrar "Sessão inativa".
-  // Esse aviso é só para falha de SoftReload/F5; Form.Show também usa ReloadPage.
+  // Sem F5Reload: nao armar SoftReload e NAO mostrar "Sessao inativa".
   if (typeof d2bridgeF5Reload === 'undefined' || !d2bridgeF5Reload) {
     return;
-  }
-
-  if (!window.__d2bF5Bound) {
-    window.__d2bF5Bound = true;
-    window.addEventListener('keydown', function (e) {
-      var key = e.key || '';
-      var isF5 = (key === 'F5') || (e.keyCode === 116);
-      var isReloadCombo = (e.ctrlKey || e.metaKey) && ((key === 'r') || (key === 'R') || (e.keyCode === 82));
-      if (!isF5 && !isReloadCombo) return;
-      e.preventDefault();
-      if (typeof e.stopPropagation === 'function') e.stopPropagation();
-      D2B_SoftReloadPage();
-    }, true);
-
-    // Cookies já armados ANTES do refresh (pagehide é pouco confiável no Chrome).
-    // Renova a cada 5s (Max-Age 15) para o botão refresh nativo achar ReloadPage no GET.
-    D2B_ArmSoftReloadCookies(false);
-    if (!window.__d2bSoftReloadArmTimer) {
-      window.__d2bSoftReloadArmTimer = setInterval(function () {
-        try { D2B_ArmSoftReloadCookies(false); } catch (eArm) { }
-      }, 5000);
-    }
-
-    var D2B_OnNativeUnload = function () {
-      try {
-        if (typeof isReloadPage !== 'undefined' && isReloadPage) return;
-        var creds = D2B_SoftReloadCreds();
-        if (!creds.token || !creds.uuid) return;
-        // Cookies primeiro; beacon depois (sem XHR sync)
-        D2B_ArmSoftReloadCookies(true);
-        var formUUID = creds.uuid;
-        try {
-          if (window.D2BridgeBrowserBack && window.D2BridgeBrowserBack.formUUID)
-            formUUID = window.D2BridgeBrowserBack.formUUID;
-        } catch (e1) { }
-        D2B_NotifySoftReloadBeacon(creds.token, creds.uuid, formUUID);
-      } catch (e2) { }
-    };
-    window.addEventListener('pagehide', D2B_OnNativeUnload);
-    window.addEventListener('beforeunload', D2B_OnNativeUnload);
   }
 
   if (typeof d2bridgeSessionInactive !== 'undefined' && d2bridgeSessionInactive && !window.__d2bSessionInactiveShown) {
     window.__d2bSessionInactiveShown = true;
     setTimeout(function () {
-      // thenFn obrigatório: mensagem promete ir ao login; null deixava o OK sem ação
       D2B_ShowSessionInactive(function () {
-        try {
-          var cookiePath = D2B_SoftReloadCookiePath();
-          document.cookie = 'D2Bridge_Token=; Max-Age=0; path=' + cookiePath;
-          document.cookie = 'D2Bridge_PrismSession=; Max-Age=0; path=' + cookiePath;
-          document.cookie = 'D2Bridge_ReloadPage=; Max-Age=0; path=' + cookiePath;
-        } catch (eClr) { }
+        D2B_ClearSoftReloadCookiesClient();
         try { location.reload(); } catch (eRel) { }
       });
     }, 250);
   }
+
+  // Armar F5/cookies NA HORA.
+  // O delay de 3s + limpar ReloadPage no load quebrava SoftReload: F5 nativo nesse
+  // intervalo ia sem cookies → Create → login. Anti-Swal de boot fica no server
+  // (Create sem NotifySessionInactive + ClearSoftReloadCookies), nao aqui.
+  D2B_EnableF5ReloadHandlers();
 }
 
 if (typeof d2bridgeF5Reload !== 'undefined' && d2bridgeF5Reload) {

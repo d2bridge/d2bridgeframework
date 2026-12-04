@@ -95,6 +95,7 @@ type
    IsUploadFile: Boolean;
    FileName: string;
    ReloadPage: Boolean;
+   ClearSoftReloadCookies: Boolean;
    D2BridgeToken: string;
    SessionUUID: string;
    ServerUUID: string;
@@ -358,6 +359,7 @@ begin
  Params:= TStringList.Create;
  RefererQueryParams:= TStringList.Create;
  ReloadPage:= false;
+ ClearSoftReloadCookies:= false;
  IPListedInBlackList:= false;
  UserAgentBlocked:= false;
  TooManyConnFromIP:= false;
