@@ -53,6 +53,8 @@ type
     FDonut: Boolean;
     FHorizontal: Boolean;
     FHeight: Integer;
+    FLegendPosition: TPrismDashboardLegendPosition;
+    FLegendFontSize: Integer;
     FGaugeValue: Double;
     FGaugeMin: Double;
     FGaugeMax: Double;
@@ -75,6 +77,11 @@ type
     procedure SetHorizontal(const Value: Boolean);
     function GetHeight: Integer;
     procedure SetHeight(const Value: Integer);
+    function GetLegendPosition: TPrismDashboardLegendPosition;
+    procedure SetLegendPosition(const Value: TPrismDashboardLegendPosition);
+    function GetLegendFontSize: Integer;
+    procedure SetLegendFontSize(const Value: Integer);
+    function BuildLegendJSON: string;
     function GetGaugeValue: Double;
     procedure SetGaugeValue(const Value: Double);
     function GetGaugeMin: Double;
@@ -115,6 +122,8 @@ type
     property Donut: Boolean read GetDonut write SetDonut;
     property Horizontal: Boolean read GetHorizontal write SetHorizontal;
     property Height: Integer read GetHeight write SetHeight;
+    property LegendPosition: TPrismDashboardLegendPosition read GetLegendPosition write SetLegendPosition;
+    property LegendFontSize: Integer read GetLegendFontSize write SetLegendFontSize;
     property GaugeValue: Double read GetGaugeValue write SetGaugeValue;
     property GaugeMin: Double read GetGaugeMin write SetGaugeMin;
     property GaugeMax: Double read GetGaugeMax write SetGaugeMax;
@@ -135,6 +144,8 @@ begin
   FDonut := False;
   FHorizontal := False;
   FHeight := 320;
+  FLegendPosition := DashboardLegendDefault;
+  FLegendFontSize := 0;
   FGaugeValue := 0;
   FGaugeMin := 0;
   FGaugeMax := 100;
@@ -229,7 +240,7 @@ begin
         Result :=
           '{title:{text:' + JsonString(FChartTitle) + ',left:"center"},' +
           'tooltip:{trigger:"item"},' +
-          'legend:{orient:"vertical",left:"left"},';
+          BuildLegendJSON + ',';
         if vColors <> '' then
           Result := Result + 'color:[' + vColors + '],';
         Result := Result +
@@ -273,7 +284,7 @@ begin
         end;
         Result :=
           '{title:{text:' + JsonString(FChartTitle) + ',left:"center"},' +
-          'tooltip:{},legend:{bottom:0},radar:{indicator:[' + vCats + ']},' +
+          'tooltip:{},' + BuildLegendJSON + ',radar:{indicator:[' + vCats + ']},' +
           'series:[{type:"radar",data:[' + vSeries + ']}]}';
       end;
 
@@ -325,7 +336,7 @@ begin
           end;
           Result :=
             '{title:{text:' + JsonString(FChartTitle) + ',left:"center"},' +
-            'tooltip:{trigger:"item"},xAxis:{},yAxis:{},legend:{bottom:0},series:[' + vSeries + ']}';
+            'tooltip:{trigger:"item"},xAxis:{},yAxis:{},' + BuildLegendJSON + ',series:[' + vSeries + ']}';
         finally
           vNames.Free;
         end;
@@ -411,13 +422,14 @@ begin
       if FHorizontal then
         Result :=
           '{title:{text:' + JsonString(FChartTitle) + ',left:"center"},' +
-          'tooltip:{trigger:"axis"},legend:{bottom:0},' +
+          'tooltip:{trigger:"axis"},' + BuildLegendJSON + ',' +
+          'grid:{left:8,right:24,containLabel:true},' +
           'yAxis:{type:"category",data:[' + vCats + ']},xAxis:{type:"value"},' +
           'series:[' + vSeries + ']}'
       else
         Result :=
           '{title:{text:' + JsonString(FChartTitle) + ',left:"center"},' +
-          'tooltip:{trigger:"axis"},legend:{bottom:0},' +
+          'tooltip:{trigger:"axis"},' + BuildLegendJSON + ',' +
           'xAxis:{type:"category",data:[' + vCats + ']},yAxis:{type:"value"},' +
           'series:[' + vSeries + ']}';
     end;
@@ -502,6 +514,64 @@ end;
 function TPrismDashboardChart.GetHorizontal: Boolean;
 begin
   Result := FHorizontal;
+end;
+
+function TPrismDashboardChart.GetLegendPosition: TPrismDashboardLegendPosition;
+begin
+  Result := FLegendPosition;
+end;
+
+function TPrismDashboardChart.GetLegendFontSize: Integer;
+begin
+  Result := FLegendFontSize;
+end;
+
+procedure TPrismDashboardChart.SetLegendPosition(const Value: TPrismDashboardLegendPosition);
+begin
+  FLegendPosition := Value;
+  Inc(FDataVersion);
+end;
+
+procedure TPrismDashboardChart.SetLegendFontSize(const Value: Integer);
+begin
+  if Value >= 0 then
+  begin
+    FLegendFontSize := Value;
+    Inc(FDataVersion);
+  end;
+end;
+
+{ Builds the ECharts "legend" option. Default position keeps the previous behavior
+  of each chart type (pie: left/vertical, others: bottom), so existing apps do not change. }
+function TPrismDashboardChart.BuildLegendJSON: string;
+var
+  vPos: TPrismDashboardLegendPosition;
+begin
+  vPos := FLegendPosition;
+  if vPos = DashboardLegendDefault then
+    if FChartType = DashboardChartPie then
+      vPos := DashboardLegendLeft
+    else
+      vPos := DashboardLegendBottom;
+
+  case vPos of
+    DashboardLegendLeft:   Result := 'orient:"vertical",left:"left"';
+    DashboardLegendRight:  Result := 'orient:"vertical",right:0';
+    DashboardLegendTop:    Result := 'top:28';
+    DashboardLegendHidden: Result := 'show:false';
+  else
+    Result := 'bottom:0';
+  end;
+
+  if (FLegendFontSize > 0) and (vPos <> DashboardLegendHidden) then
+    Result := Result + ',textStyle:{fontSize:' + IntToStr(FLegendFontSize) + '}';
+
+  { Explicit position: "scroll" legend never wraps into several rows (a wrapped bottom legend grows
+    upward and overlaps the chart on narrow screens); it pages with arrows when it does not fit. }
+  if (FLegendPosition <> DashboardLegendDefault) and (vPos <> DashboardLegendHidden) then
+    Result := 'type:"scroll",' + Result;
+
+  Result := 'legend:{' + Result + '}';
 end;
 
 procedure TPrismDashboardChart.Initialize;

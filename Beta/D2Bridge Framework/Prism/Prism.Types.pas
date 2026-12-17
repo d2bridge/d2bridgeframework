@@ -273,6 +273,17 @@ type
   );
 
 type
+ TPrismDashboardLegendPosition =
+  (
+    DashboardLegendDefault = 0, // keeps each chart type's current behavior (pie: left/vertical; others: bottom)
+    DashboardLegendLeft,
+    DashboardLegendRight,
+    DashboardLegendTop,
+    DashboardLegendBottom,
+    DashboardLegendHidden
+  );
+
+type
  TPrismDashboardChartSeriesKind =
   (
     DashboardChartSeriesBar = 0,

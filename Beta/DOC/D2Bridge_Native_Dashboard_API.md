@@ -157,8 +157,10 @@ D2Bridge.PrismControlFromID('chartBar').AsDashboardChart
 | `ChartType` | `TPrismDashboardChartType` | from helper | Rarely changed after Export |
 | `ChartTitle` | string | Export title | Title shown on the chart |
 | `Donut` | Boolean | `False` | Pie only |
-| `Horizontal` | Boolean | `False` | Horizontal bars |
+| `Horizontal` | Boolean | `False` | Horizontal bars (`containLabel` reserves space for long category labels) |
 | `Height` | Integer | `320` | Height in px |
+| `LegendPosition` | `TPrismDashboardLegendPosition` | `DashboardLegendDefault` | Keeps current defaults (pie: left/vertical; others with legend: bottom). Explicit values: Left, Right, Top, Bottom, Hidden |
+| `LegendFontSize` | Integer | `0` | `0` = ECharts default font size |
 | `GaugeValue` / `GaugeMin` / `GaugeMax` | Double | 0 / 0 / 100 | Gauge only |
 
 ### Data methods
@@ -186,9 +188,15 @@ TPrismDashboardChartType =
    DashboardChartGauge, DashboardChartRadar, DashboardChartScatter,
    DashboardChartFunnel, DashboardChartHeatmap);
 
+TPrismDashboardLegendPosition =
+  (DashboardLegendDefault, DashboardLegendLeft, DashboardLegendRight,
+   DashboardLegendTop, DashboardLegendBottom, DashboardLegendHidden);
+
 TPrismDashboardChartSeriesKind =
   (DashboardChartSeriesBar, DashboardChartSeriesLine);
 ```
+
+`DashboardLegendDefault` keeps the previous built-in layout (pie/donut: left/vertical; other charts with legend: bottom). Funnel, gauge and heatmap have no legend.
 
 ---
 
@@ -213,6 +221,8 @@ end;
 with D2Bridge.PrismControlFromID('chartPie').AsDashboardChart do
 begin
   Donut := True;
+  LegendPosition := DashboardLegendBottom; // avoid overlap with long slice labels
+  LegendFontSize := 11;                    // 0 = ECharts default
   ClearSlices;
   AddSlice('Open', 40, '#c97a2b');
   AddSlice('Done', 35, '#2f6f98');

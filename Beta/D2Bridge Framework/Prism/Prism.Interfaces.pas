@@ -656,6 +656,10 @@ type
    procedure SetHorizontal(const Value: Boolean);
    function GetHeight: Integer;
    procedure SetHeight(const Value: Integer);
+   function GetLegendPosition: TPrismDashboardLegendPosition;
+   procedure SetLegendPosition(const Value: TPrismDashboardLegendPosition);
+   function GetLegendFontSize: Integer;
+   procedure SetLegendFontSize(const Value: Integer);
    function GetGaugeValue: Double;
    procedure SetGaugeValue(const Value: Double);
    function GetGaugeMin: Double;
@@ -680,6 +684,8 @@ type
    property Donut: Boolean read GetDonut write SetDonut;
    property Horizontal: Boolean read GetHorizontal write SetHorizontal;
    property Height: Integer read GetHeight write SetHeight;
+   property LegendPosition: TPrismDashboardLegendPosition read GetLegendPosition write SetLegendPosition;
+   property LegendFontSize: Integer read GetLegendFontSize write SetLegendFontSize;
    property GaugeValue: Double read GetGaugeValue write SetGaugeValue;
    property GaugeMin: Double read GetGaugeMin write SetGaugeMin;
    property GaugeMax: Double read GetGaugeMax write SetGaugeMax;
