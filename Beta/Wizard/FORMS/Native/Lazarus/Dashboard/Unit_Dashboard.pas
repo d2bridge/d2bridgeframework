@@ -139,6 +139,8 @@ begin
   with D2Bridge.PrismControlFromID('chartPie').AsDashboardChart do
   begin
     Donut := True;
+    LegendPosition := DashboardLegendBottom;
+    LegendFontSize := 11;
     ClearSlices;
     AddSlice('Open', 40, '#c97a2b');
     AddSlice('Completed', 35, '#2f6f98');

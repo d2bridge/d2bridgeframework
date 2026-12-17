@@ -216,6 +216,8 @@ begin
     begin
       ChartTitle := 'Distribution ' + vAnoRef;
       Donut := True;
+      LegendPosition := DashboardLegendBottom;
+      LegendFontSize := 11;
       ClearSlices;
       AddSlice('Open', 28, '#c97a2b');
       AddSlice('Completed', 42, '#2f6f98');
@@ -320,6 +322,8 @@ begin
     begin
       ChartTitle := 'Distribution ' + vAnoRef;
       Donut := True;
+      LegendPosition := DashboardLegendBottom;
+      LegendFontSize := 11;
       ClearSlices;
       AddSlice('Open', 40, '#c97a2b');
       AddSlice('Completed', 35, '#2f6f98');
