@@ -325,6 +325,69 @@ uses
 {$ENDIF}
   ;
 
+procedure ApplyHTMLSoftReloadContext(ARequest: TPrismHTTPRequest; AWSContext: TPrismWebSocketContext);
+var
+  vQReload, vQToken, vQSession: string;
+  vSession: TPrismSession;
+begin
+  // SoftReload = same contract as before F5 multi-tab work:
+  // valid ReloadPage credentials => recover that session (Clear+Render).
+  // Do NOT require Reloading/Disconnected/no-WS: that race rejects same-tab F5
+  // while the socket is still up and forces a brand-new session (Login).
+  //
+  // New tab isolation is client-side: D2Bridge_ReloadPage is armed only on
+  // intentional F5/unload (not on the standby timer). Optional query string
+  // credentials override shared cookies when present (multi-tab F5).
+  if not Assigned(ARequest) or not Assigned(AWSContext) then
+    Exit;
+
+  vQReload := Trim(ARequest.QueryParams.Values['d2bridge_reload']);
+  vQToken := Trim(ARequest.QueryParams.Values['token']);
+  vQSession := Trim(ARequest.QueryParams.Values['prismsession']);
+  if SameText(vQReload, '1') or SameText(vQReload, 'true') then
+  begin
+    if (vQToken <> '') and (vQSession <> '') then
+    begin
+      ARequest.ReloadPage := True;
+      ARequest.D2BridgeToken := vQToken;
+      ARequest.SessionUUID := vQSession;
+    end;
+  end;
+
+  if not ARequest.ReloadPage then
+    Exit;
+  if not PrismBaseClass.Options.F5Reload then
+  begin
+    ARequest.ReloadPage := False;
+    ARequest.ClearSoftReloadCookies := True;
+    Exit;
+  end;
+  if (Trim(ARequest.SessionUUID) = '') or (Trim(ARequest.D2BridgeToken) = '') then
+  begin
+    ARequest.ReloadPage := False;
+    ARequest.ClearSoftReloadCookies := True;
+    Exit;
+  end;
+  if not PrismBaseClass.Sessions.Exist(ARequest.SessionUUID, ARequest.D2BridgeToken) then
+  begin
+    ARequest.ReloadPage := False;
+    ARequest.ClearSoftReloadCookies := True;
+    Exit;
+  end;
+
+  vSession := PrismBaseClass.Sessions.Item[ARequest.SessionUUID] as TPrismSession;
+  if (not Assigned(vSession)) or vSession.Closing or vSession.Destroying then
+  begin
+    ARequest.ReloadPage := False;
+    ARequest.ClearSoftReloadCookies := True;
+    Exit;
+  end;
+
+  AWSContext.Token := ARequest.D2BridgeToken;
+  AWSContext.PrismSessionUUID := ARequest.SessionUUID;
+  AWSContext.Reloading := True;
+end;
+
 
 {$IFNDEF USE_MORMOT2}
 // ======================================================================
@@ -1675,12 +1738,7 @@ begin
   if (xPrismRequest.Path = '/') or (xPrismRequest.Path = '') or (Copy(xPrismRequest.Path, 1,2) = '/?') or (xPrismRequest.Path = '/') then //VirtualPath
   begin
    try
-    if xPrismRequest.ReloadPage then
-    begin
-     xPrismWSContext.Token:= xPrismRequest.D2BridgeToken;
-     xPrismWSContext.PrismSessionUUID:= xPrismRequest.SessionUUID;
-     xPrismWSContext.Reloading:= true;
-    end;
+    ApplyHTMLSoftReloadContext(xPrismRequest, xPrismWSContext);
 
     try
      DoGetHTML(xContext, xPrismRequest, xPrismResponse, xPrismWSContext);
@@ -3344,15 +3402,11 @@ begin
       vPrismResponse := TPrismHTTPResponse.Create;
       vPrismWSContext := TPrismWebSocketContext.Create;
       try
+        ApplyHTMLSoftReloadContext(vPrismRequest, vPrismWSContext);
         if vPrismRequest.ReloadPage then
-        begin
-          vPrismWSContext.Token := vPrismRequest.D2BridgeToken;
-          vPrismWSContext.PrismSessionUUID := vPrismRequest.SessionUUID;
-          vPrismWSContext.Reloading := true;
           D2Log('HTML-RELOAD Token='+Copy(vPrismRequest.D2BridgeToken,1,12)+
             ' SessUUID='+Copy(vPrismRequest.SessionUUID,1,12)+
             ' SessExists='+BoolToStr(PrismBaseClass.Sessions.Exist(vPrismRequest.SessionUUID), true));
-        end;
         DoGetHTML(Ctxt, vPrismRequest, vPrismResponse, vPrismWSContext);
         if not vPrismRequest.TooManyConnFromIP then
         begin

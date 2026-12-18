@@ -67,9 +67,9 @@ function startPrismServer() {
 
     prismws.addEventListener('close', function(event) {
         // Only skip reconnect when THIS page is intentionally unloading (F5 SoftReload /
-        // Form.Show ReloadPage / Session.Close(True) logout). Do NOT use the standby
-        // D2Bridge_ReloadPage cookie alone — that cookie is kept armed while F5Reload is on
-        // and would block reconnect forever after login / Show (flash loop or stuck login).
+        // Form.Show ReloadPage / Session.Close(True) logout). Do NOT use the
+        // D2Bridge_ReloadPage cookie alone — it is set on F5/unload and must not
+        // block reconnect forever after login / Show (flash loop or stuck login).
         var softReloading = false;
         var intentionalClose = false;
         try {
