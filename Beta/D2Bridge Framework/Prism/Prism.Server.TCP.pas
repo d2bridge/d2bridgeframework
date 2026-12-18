@@ -330,14 +330,14 @@ var
   vQReload, vQToken, vQSession: string;
   vSession: TPrismSession;
 begin
-  // SoftReload = same contract as before F5 multi-tab work:
-  // valid ReloadPage credentials => recover that session (Clear+Render).
-  // Do NOT require Reloading/Disconnected/no-WS: that race rejects same-tab F5
-  // while the socket is still up and forces a brand-new session (Login).
+  // SoftReload recovers the session (Clear+Render) whenever ReloadPage credentials
+  // are valid. This path is used by Form.Show / Prism ReloadPage ALWAYS — not only
+  // when Options.F5Reload is True. Gating SoftReload on F5Reload broke Login and
+  // any Form.Show (new session + PrimaryForm) when F5Reload was False/commented.
   //
-  // New tab isolation is client-side: D2Bridge_ReloadPage is armed only on
-  // intentional F5/unload (not on the standby timer). Optional query string
-  // credentials override shared cookies when present (multi-tab F5).
+  // Options.F5Reload only controls client F5 intercept / standby sessionStorage.
+  // New-tab isolation remains client-side (no standby D2Bridge_ReloadPage cookie).
+  // Optional query string credentials override shared cookies (multi-tab F5).
   if not Assigned(ARequest) or not Assigned(AWSContext) then
     Exit;
 
@@ -356,12 +356,6 @@ begin
 
   if not ARequest.ReloadPage then
     Exit;
-  if not PrismBaseClass.Options.F5Reload then
-  begin
-    ARequest.ReloadPage := False;
-    ARequest.ClearSoftReloadCookies := True;
-    Exit;
-  end;
   if (Trim(ARequest.SessionUUID) = '') or (Trim(ARequest.D2BridgeToken) = '') then
   begin
     ARequest.ReloadPage := False;

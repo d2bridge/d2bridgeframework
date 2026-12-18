@@ -23,10 +23,11 @@ D2BridgeServerController.Prism.Options.BrowserBackStayOnHome := True;
 
 ## Behaviour
 
-1. On **F5 SoftReload**, the client sets short-lived cookies (`D2Bridge_Token`, `D2Bridge_PrismSession`, `D2Bridge_ReloadPage`) **and** navigates with `?d2bridge_reload=1&token=...&prismsession=...` (query wins over shared cookies).
+1. On **F5 SoftReload** (when `F5Reload = True`), the client sets short-lived cookies (`D2Bridge_Token`, `D2Bridge_PrismSession`, `D2Bridge_ReloadPage`) **and** navigates with `?d2bridge_reload=1&token=...&prismsession=...` (query wins over shared cookies).
 2. The server recovers that session when credentials are valid (`Exist` + token) and runs **Clear + Render** on the active form. It does **not** require the session to already be `Disconnected` (that race sent same-tab F5 to Login).
 3. If credentials are missing or the session no longer exists, the user lands on the primary/login form (inactive session when applicable).
-4. **New browser tab = new session** with `F5Reload = True`: standby does **not** write `D2Bridge_ReloadPage` (only `sessionStorage` per tab). SoftReload cookies/query are armed only on intentional F5/unload.
+4. **New browser tab = new session** with `F5Reload = True`: standby does **not** write `D2Bridge_ReloadPage` (only `sessionStorage` per tab). SoftReload cookies/query for F5 are armed only on intentional F5/unload.
+5. **`Form.Show` SoftReload is independent of `F5Reload`.** `TPrismForm.Show` always uses server `ReloadPage` cookies. The server must recover that session even when `F5Reload = False`; otherwise Login/`Show` creates a new session and returns to PrimaryForm.
 
 ### What runs on F5 (soft reload)
 
@@ -104,14 +105,15 @@ No special F5 logic in the HTML shell. Session and business state remain in the 
 
 ## Local test (short)
 
-1. `F5Reload := True`, rebuild framework + app (so `prism.res` / embedded `prismmethods.html` is current).
-2. Login → open a form → F5: stay logged in; form redraws.
-3. Crud: F5 on Search stays on Search; F5 on Edit/Insert stays on data card.
-4. Open a popup → F5: popup closes; form/session remain.
-5. With tab 1 still open on a form: open the **same URL in a new tab** → **new session** (login/primary), tab 1 stays on its form.
-6. Two tabs logged in on different forms: **F5 on tab 1** keeps form 1; **F5 on tab 2** keeps form 2 (no bounce to login).
-7. Restart the server with the browser tab still open → F5: SessionInactive (localized) → login/primary.
-8. Optional: Console `d2bridgeF5Reload === true` and `typeof D2B_SoftReloadPage === 'function'`.
+1. Rebuild framework + app (so `prism.res` / embedded `prismmethods.html` is current).
+2. With `F5Reload` **commented / False**: Login → must open home/dashboard (no bounce back to Login).
+3. `F5Reload := True`: Login → open a form → F5: stay logged in; form redraws.
+4. Crud: F5 on Search stays on Search; F5 on Edit/Insert stays on data card.
+5. Open a popup → F5: popup closes; form/session remain.
+6. With tab 1 still open on a form: open the **same URL in a new tab** → **new session** (login/primary), tab 1 stays on its form.
+7. Two tabs logged in on different forms: **F5 on tab 1** keeps form 1; **F5 on tab 2** keeps form 2 (no bounce to login).
+8. Restart the server with the browser tab still open → F5: SessionInactive (localized) → login/primary.
+9. Optional: Console `d2bridgeF5Reload === true` and `typeof D2B_SoftReloadPage === 'function'`.
 
 ## See also
 
