@@ -23,9 +23,10 @@ D2BridgeServerController.Prism.Options.BrowserBackStayOnHome := True;
 
 ## Behaviour
 
-1. With a live `connectionInfo` (token + prismsession), the client sets short-lived cookies `D2Bridge_Token`, `D2Bridge_PrismSession` and `D2Bridge_ReloadPage`, then reloads — same path as server `ReloadPage`.
-2. The server finds the existing session, runs **Clear + Render** on the active form (HTML is rebuilt; the form instance and session stay alive).
-3. If client session data is missing, or ReloadPage cookies point to a session that no longer exists, the user sees the localized `Messages.SessionInactive` text and lands on the primary/login form.
+1. On **F5 SoftReload**, the client sets short-lived cookies (`D2Bridge_Token`, `D2Bridge_PrismSession`, `D2Bridge_ReloadPage`) **and** navigates with `?d2bridge_reload=1&token=...&prismsession=...` (query wins over shared cookies).
+2. The server recovers that session when credentials are valid (`Exist` + token) and runs **Clear + Render** on the active form. It does **not** require the session to already be `Disconnected` (that race sent same-tab F5 to Login).
+3. If credentials are missing or the session no longer exists, the user lands on the primary/login form (inactive session when applicable).
+4. **New browser tab = new session** with `F5Reload = True`: standby does **not** write `D2Bridge_ReloadPage` (only `sessionStorage` per tab). SoftReload cookies/query are armed only on intentional F5/unload.
 
 ### What runs on F5 (soft reload)
 
@@ -103,12 +104,14 @@ No special F5 logic in the HTML shell. Session and business state remain in the 
 
 ## Local test (short)
 
-1. `F5Reload := True`, rebuild framework + app.
+1. `F5Reload := True`, rebuild framework + app (so `prism.res` / embedded `prismmethods.html` is current).
 2. Login → open a form → F5: stay logged in; form redraws.
 3. Crud: F5 on Search stays on Search; F5 on Edit/Insert stays on data card.
 4. Open a popup → F5: popup closes; form/session remain.
-5. Restart the server with the browser tab still open → F5: SessionInactive (localized) → login/primary.
-6. Optional: Console `d2bridgeF5Reload === true` and `typeof D2B_SoftReloadPage === 'function'`.
+5. With tab 1 still open on a form: open the **same URL in a new tab** → **new session** (login/primary), tab 1 stays on its form.
+6. Two tabs logged in on different forms: **F5 on tab 1** keeps form 1; **F5 on tab 2** keeps form 2 (no bounce to login).
+7. Restart the server with the browser tab still open → F5: SessionInactive (localized) → login/primary.
+8. Optional: Console `d2bridgeF5Reload === true` and `typeof D2B_SoftReloadPage === 'function'`.
 
 ## See also
 

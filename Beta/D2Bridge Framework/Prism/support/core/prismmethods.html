@@ -933,8 +933,14 @@ function D2B_ArmSoftReloadCookies(setReloadFlag) {
   D2B_RememberSoftReloadCreds();
   var creds = D2B_SoftReloadCreds();
   if (!creds.token || !creds.uuid) return false;
+
+  // Standby (timer): SOMENTE sessionStorage (por aba).
+  // Cookies sao compartilhados entre abas — gravar Token/UUID aqui fazia a aba 1
+  // sobrescrever as credenciais da aba 2 e o F5 da aba 2 cair no Login.
+  if (!setReloadFlag) return true;
+
   var cookiePath = D2B_SoftReloadCookiePath();
-  // Max-Age curto: renovado periodicamente enquanto a página está viva
+  // Max-Age curto: gravar Token+UUID+ReloadPage juntos, so no F5 SoftReload / unload.
   var maxAge = 15;
   try {
     document.cookie = 'D2Bridge_Token=' + creds.token + '; Max-Age=' + maxAge + '; SameSite=Lax; path=' + cookiePath;
@@ -943,8 +949,7 @@ function D2B_ArmSoftReloadCookies(setReloadFlag) {
     if (typeof connectionInfo !== 'undefined' && connectionInfo && connectionInfo.d2dockerinstance) {
       document.cookie = 'D2DockerInstance=' + connectionInfo.d2dockerinstance + '; Max-Age=' + maxAge + '; SameSite=Lax; path=' + cookiePath;
     }
-    // Só marcar isReloadPage no unload real — NÃO no armamento periódico
-    if (setReloadFlag && typeof isReloadPage !== 'undefined') isReloadPage = true;
+    if (typeof isReloadPage !== 'undefined') isReloadPage = true;
     return true;
   } catch (e) {
     return false;
@@ -969,6 +974,17 @@ function D2B_NotifySoftReloadBeacon(token, uuid, formUUID) {
   return false;
 }
 
+function D2B_SoftReloadNavUrl(token, uuid) {
+  // Credenciais na query: por navegacao (nao compartilhadas entre abas).
+  // Complementa cookies no F5 interceptado; o server prefere a query quando presente.
+  var path = '/';
+  try { path = window.location.pathname || '/'; } catch (e) { path = '/'; }
+  return path +
+    '?d2bridge_reload=1' +
+    '&token=' + encodeURIComponent(token || '') +
+    '&prismsession=' + encodeURIComponent(uuid || '');
+}
+
 function D2B_SoftReloadPage() {
   try {
     if (window.location.href.indexOf('#') > -1) {
@@ -990,11 +1006,13 @@ function D2B_SoftReloadPage() {
   if (token && uuid) {
     var doReload = function () {
       try {
+        // 1) Cookies: caminho classico (refresh nativo / unload).
+        // 2) Query string: F5 interceptado multi-aba (cookies sao compartilhados).
         if (!D2B_ArmSoftReloadCookies(true)) {
           D2B_ShowSessionInactive(function () { location.reload(); });
           return;
         }
-        location.reload();
+        window.location.replace(D2B_SoftReloadNavUrl(token, uuid));
       } catch (err) {
         D2B_ShowSessionInactive(function () { location.reload(); });
       }
@@ -1062,12 +1080,11 @@ function D2B_EnableF5ReloadHandlers() {
     D2B_SoftReloadPage();
   }, true);
 
-  // Cookies armados ANTES do refresh (pagehide e pouco confiavel no Chrome).
-  // Renova a cada 5s (Max-Age 15) para o botao refresh nativo achar ReloadPage no GET.
-  D2B_ArmSoftReloadCookies(false);
+  // Renova credenciais so em sessionStorage (por aba). Nao gravar cookies em standby.
+  D2B_RememberSoftReloadCreds();
   if (!window.__d2bSoftReloadArmTimer) {
     window.__d2bSoftReloadArmTimer = setInterval(function () {
-      try { D2B_ArmSoftReloadCookies(false); } catch (eArm) { }
+      try { D2B_RememberSoftReloadCreds(); } catch (eArm) { }
     }, 5000);
   }
 
