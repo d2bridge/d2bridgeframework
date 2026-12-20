@@ -230,6 +230,8 @@ type
    procedure DoUploadFile(AFiles: TStrings; PrismSession: IPrismSession; AFormUUID, ASender: string);
    function FormatReceivedMesssage(AMessage: string): TPrismWebSocketMessage;
    procedure RemoveEscapeFromFileURL(var vFileName: string);
+   function D2BridgePathIsInsideRoot(const AFileName, ARootDir: string): Boolean;
+   function D2BridgeSanitizeUploadFileName(const AFileName: string): string;																			 																		
    procedure InsertEscapeToFileURL(var vFileName: string);
    function GetAppBase: string;
    procedure SetAppBase(const Value: string);
@@ -1373,8 +1375,8 @@ begin
       vFileName:= URLDecode(vFileName);
       if AnsiPos('?', vFileName) > 0 then
       vFileName:= Copy(vFileName, 1, AnsiPos('?', vFileName) -1);
-
-      if (not FileExists(vFileName)) or (vFileName = 'error500.html') then
+      if (not FileExists(vFileName)) or (vFileName = 'error500.html')
+      or (not D2BridgePathIsInsideRoot(vFileName, RootDirectory)) then																	  
       begin
        vPrismResponse:= TPrismHTTPResponse.Create;
        if not Assigned(vPrismWSContext) then
@@ -2615,8 +2617,11 @@ begin
      Inc(Z);
     until not FileExists(PrismWSContext.PrismSession.PathSession+FileName);
 
-    FileMemoryStream.SaveToFile(PrismWSContext.PrismSession.PathSession+FileName);
-    Files.Add(PrismWSContext.PrismSession.PathSession+FileName);
+	if D2BridgePathIsInsideRoot(PrismWSContext.PrismSession.PathSession+FileName, PrismWSContext.PrismSession.PathSession) then
+    begin																																		   
+     FileMemoryStream.SaveToFile(PrismWSContext.PrismSession.PathSession+FileName);
+     Files.Add(PrismWSContext.PrismSession.PathSession+FileName);
+	end;															 
     FileMemoryStream.Free;
     Filename:= '';
    end;
@@ -2628,6 +2633,8 @@ begin
    begin
     Filename:= copy(Line, AnsiPos('filename="', Line) + 10);
     FileName:= copy(FileName, 1, AnsiPos('"', FileName)-1);
+	// strips path traversal (../, absolute paths) from the client-supplied filename													   
+	FileName:= D2BridgeSanitizeUploadFileName(FileName);																						 
 
     FileStatus:= SFSWaitingFile;
    end;
@@ -2666,6 +2673,28 @@ begin
   vFileName := StringReplace(vFileName, '%2B', ' ', [rfReplaceAll]);
 end;
 
+function TPrismServerTCP.D2BridgePathIsInsideRoot(const AFileName, ARootDir: string): Boolean;
+var
+  LFull, LRoot: string;
+begin
+  LFull := ExpandFileName(AFileName);
+  LRoot := IncludeTrailingPathDelimiter(ExpandFileName(ARootDir));
+  {$IFDEF MSWINDOWS}
+  Result := SameText(Copy(LFull, 1, Length(LRoot)), LRoot);
+  {$ELSE}
+  Result := (Copy(LFull, 1, Length(LRoot)) = LRoot);
+  {$ENDIF}
+end;
+
+function TPrismServerTCP.D2BridgeSanitizeUploadFileName(const AFileName: string): string;
+var
+  LPos: Integer;
+begin
+  Result := AFileName;
+  LPos := LastDelimiter('/\', Result);
+  if LPos > 0 then
+    Result := Copy(Result, LPos + 1, MaxInt);
+end;
 procedure TPrismServerTCP.SendWebSocketMessage(AMessage: string; APrismSession: IPrismSession);
 var
  vContext: TIdContext;
@@ -3253,6 +3282,7 @@ begin
                       if vZ > 0 then
                         vUploadFilename := Copy(vUploadFilename, 1, vZ - 1);
                     end;
+					vUploadFilename := D2BridgeSanitizeUploadFileName(vUploadFilename);							  
                     if vUploadFilename = '' then
                     begin vSearchPos := vPartEnd; Continue; end;
                     // Content starts after double CRLF (4) or double LF (2)
@@ -3274,9 +3304,12 @@ begin
                           Inc(vZ);
                         end;
                         ForceDirectories(ExtractFileDir(vPrismSession.PathSession));
-                        vFileStream.SaveToFile(vPrismSession.PathSession + vFileNameStr);
-                        vUploadFilesList.Add(vPrismSession.PathSession + vFileNameStr);
-                        D2Log('UPLOAD-SAVED: ' + vFileNameStr + ' (' + IntToStr(vFileStream.Size) + ' bytes)');
+						if D2BridgePathIsInsideRoot(vPrismSession.PathSession + vFileNameStr, vPrismSession.PathSession) then
+                        begin																													 
+                         vFileStream.SaveToFile(vPrismSession.PathSession + vFileNameStr);
+                         vUploadFilesList.Add(vPrismSession.PathSession + vFileNameStr);
+                         D2Log('UPLOAD-SAVED: ' + vFileNameStr + ' (' + IntToStr(vFileStream.Size) + ' bytes)');
+						end;																						
                       finally
                         vFileStream.Free;
                       end;
@@ -3493,7 +3526,8 @@ begin
 
       D2Log('STATIC=' + vPrismRequest.Path + ' webm=' + IntToStr(integer(vPrismRequest.WebMethod)) +
         ' file=' + vFileName + ' exists=' + BoolToStr(FileExists(vFileName), true));
-      if FileExists(vFileName) and (not DirectoryExists(vFileName)) then
+      if FileExists(vFileName) and (not DirectoryExists(vFileName))
+      and D2BridgePathIsInsideRoot(vFileName, RootDirectory) then														   
       begin
         vMimeType := MimesType.GetMimeType(vFileName);
         D2Log('MIME=' + vMimeType);
@@ -3795,6 +3829,7 @@ begin
     if vZ > 0 then
      vUploadFilename := Copy(vUploadFilename, 1, vZ - 1);
    end;
+   vUploadFilename := D2BridgeSanitizeUploadFileName(vUploadFilename);
    if vUploadFilename = '' then
    begin vSearchPos := vPartEnd; Continue; end;
    vContentStart := vHeadersEnd + 4;
@@ -3815,8 +3850,11 @@ begin
       Inc(vZ);
      end;
      ForceDirectories(ExtractFileDir(PrismWSContext.PrismSession.PathSession));
-     vFileStream.SaveToFile(PrismWSContext.PrismSession.PathSession + vFileNameStr);
-     vFiles.Add(PrismWSContext.PrismSession.PathSession + vFileNameStr);
+	 if D2BridgePathIsInsideRoot(PrismWSContext.PrismSession.PathSession + vFileNameStr, PrismWSContext.PrismSession.PathSession) then
+     begin																																				  
+      vFileStream.SaveToFile(PrismWSContext.PrismSession.PathSession + vFileNameStr);
+      vFiles.Add(PrismWSContext.PrismSession.PathSession + vFileNameStr);
+	 end;																	 
     finally
      vFileStream.Free;
     end;
