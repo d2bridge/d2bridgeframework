@@ -77,11 +77,13 @@ implementation
 
 uses
   D2Bridge.Render, D2Bridge.Forms, D2Bridge.Prism.Form, Prism.Session,
-  Math, StrUtils;
+  Prism.Popup, Math, StrUtils;
 
 { TD2BridgeItemHTMLPopup }
 
 constructor TD2BridgeItemHTMLPopup.Create(AOwner: TD2BridgeClass);
+var
+ vPopupControl: TPrismPopupControl;
 begin
  FD2BridgeItem:= Inherited Create(AOwner);
 
@@ -91,6 +93,11 @@ begin
 
  FD2BridgeItem.OnBeginReader:= BeginReader;
  FD2BridgeItem.OnEndReader:= EndReader;
+ 
+ // Live binding do Title (igual ao Caption do Button)
+ vPopupControl:= TPrismPopupControl.Create(nil);
+ vPopupControl.D2BridgeItem:= Self as ID2BridgeItem;
+ FPrismControl:= vPopupControl;
 end;
 
 destructor TD2BridgeItemHTMLPopup.Destroy;
