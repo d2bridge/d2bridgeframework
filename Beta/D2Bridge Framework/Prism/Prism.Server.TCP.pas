@@ -139,6 +139,8 @@ type
     procedure DoUploadFile(AFiles: TStrings; PrismSession: IPrismSession; AFormUUID, ASender: string);
     function FormatReceivedMesssage(AMessage: string): TPrismWebSocketMessage;
     procedure RemoveEscapeFromFileURL(var vFileName: string);
+    function D2BridgePathIsInsideRoot(const AFileName, ARootDir: string): Boolean;
+    function D2BridgeSanitizeUploadFileName(const AFileName: string): string;
     procedure InsertEscapeToFileURL(var vFileName: string);
     function GetAppBase: string;
     procedure SetAppBase(const Value: string);
@@ -4145,6 +4147,29 @@ procedure TPrismServerTCP.RemoveEscapeFromFileURL(var vFileName: string);
 const EscapeChars: array[0..32] of string = ('%20','%21','%22','%23','%24','%25','%26','%27','%28','%29','%2A','%2B','%2C','%2D','%2E','%2F','%3A','%3B','%3C','%3D','%3E','%3F','%40','%5B','%5C','%5D','%5E','%5F','%60','%7B','%7C','%7D','%7E');
 var i: Integer;
 begin for i := 0 to High(EscapeChars) do vFileName := StringReplace(vFileName, EscapeChars[i], Char(StrToInt('$'+Copy(EscapeChars[i],2,2))), [rfReplaceAll]); vFileName := StringReplace(vFileName, '%2B', ' ', [rfReplaceAll]); end;
+
+function TPrismServerTCP.D2BridgePathIsInsideRoot(const AFileName, ARootDir: string): Boolean;
+var
+  LFull, LRoot: string;
+begin
+  LFull := ExpandFileName(AFileName);
+  LRoot := IncludeTrailingPathDelimiter(ExpandFileName(ARootDir));
+  {$IFDEF MSWINDOWS}
+  Result := SameText(Copy(LFull, 1, Length(LRoot)), LRoot);
+  {$ELSE}
+  Result := (Copy(LFull, 1, Length(LRoot)) = LRoot);
+  {$ENDIF}
+end;
+
+function TPrismServerTCP.D2BridgeSanitizeUploadFileName(const AFileName: string): string;
+var
+  LPos: Integer;
+begin
+  Result := AFileName;
+  LPos := LastDelimiter('/\', Result);
+  if LPos > 0 then
+    Result := Copy(Result, LPos + 1, MaxInt);
+end;
 
 procedure TPrismServerTCP.InsertEscapeToFileURL(var vFileName: string);
 const EscapeChars: array[0..32] of string = ('%20','%21','%22','%23','%24','%25','%26','%27','%28','%29','%2A','%2B','%2C','%2D','%2E','%2F','%3A','%3B','%3C','%3D','%3E','%3F','%40','%5B','%5C','%5D','%5E','%5F','%60','%7B','%7C','%7D','%7E');
